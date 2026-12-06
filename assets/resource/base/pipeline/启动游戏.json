@@ -13,6 +13,8 @@
             "签到",
             "开始游戏",
             "NERI",
+            "启动角色界面",
+            "启动_唤醒待机页面",
             "[JumpBack]启动游戏"
         ]
     },
@@ -133,5 +135,43 @@
     "启动游戏": {
         "action": "StartApp",
         "package": "com.megagame.crosscore"
+    },
+    "启动_唤醒待机页面": {
+        "recognition": "OCR",
+        "expected": [
+            "^[0-2]?\\d\\s*[:：.]\\s*[0-5]\\d$"
+        ],
+        "roi": [
+            320,
+            140,
+            640,
+            440
+        ],
+        "threshold": 0.2,
+        "action": "Click",
+        "target": [
+            630,
+            350,
+            20,
+            20
+        ],
+        "post_delay": 1800,
+        "max_hit": 3,
+        "next": "进入首页"
+    },
+    "启动角色界面": {
+        "recognition": "TemplateMatch",
+        "template": "StartUp/NERI.png",
+        "roi": [
+            325,
+            214,
+            662,
+            354
+        ],
+        "next": [
+            "下载资源",
+            "开始游戏",
+            "启动角色界面"
+        ]
     }
 }

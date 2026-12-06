@@ -1,30 +1,52 @@
 {
     "扫荡": {
-        "recognition": "OCR",
-        "expected": "扫荡",
-        "roi": [
-            764,
-            554,
-            234,
-            120
-        ],
-        "action": "Click",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    764,
+                    554,
+                    234,
+                    120
+                ],
+                "expected": "扫荡"
+            }
+        },
         "pre_wait_freezes": {
             "time": 1000,
             "threshold": 0.95
         },
+        "post_wait_freezes": {
+            "time": 800,
+            "threshold": 0.95
+        },
+        "action": {
+            "type": "Click"
+        },
+        "focus": "true",
         "next": [
-            "扫荡次数选择"
+            "每日探索_按次数扫荡",
+            "扫荡次数选择",
+            "自选扫荡次数"
         ],
-        "focus": true
+        "$__mpe_code": {
+            "position": {
+                "x": 1542,
+                "y": 662
+            }
+        }
     },
     "扫荡次数选择": {
         "enabled": true,
         "next": [
-            "检查体力-红",
-            "检查体力-白",
-            "[JumpBack]重连网络"
-        ]
+            "每日探索_扫荡弹窗已打开"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 2309,
+                "y": 736
+            }
+        }
     },
     "增加次数": {
         "recognition": "TemplateMatch",
@@ -260,47 +282,64 @@
         ]
     },
     "开始战斗": {
-        "recognition": "OCR",
-        "expected": "开始战斗",
-        "roi": [
-            946,
-            541,
-            127,
-            39
-        ],
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    946,
+                    541,
+                    127,
+                    39
+                ],
+                "expected": "开始战斗"
+            }
+        },
         "pre_wait_freezes": {
             "time": 1000,
             "threshold": 0.95
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
+        "focus": "true",
         "next": [
+            "每日探索_芯片仓满重试成功",
+            "每日探索_芯片仓库上限确认",
             "使用燃料界面",
             "开启加成",
-            "开启加成-弹窗",
             "扫荡成功"
         ],
-        "focus": true
+        "$__mpe_code": {
+            "position": {
+                "x": 700,
+                "y": 1183
+            }
+        }
     },
     "开启加成": {
-        "recognition": "OCR",
-        "expected": [
-            "开启",
-            "使用",
-            "确认",
-            "确定"
-        ],
-        "roi": [
-            600,
-            340,
-            500,
-            220
-        ],
-        "action": "Click",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    600,
+                    340,
+                    500,
+                    220
+                ],
+                "expected": [
+                    "使用"
+                ]
+            }
+        },
         "pre_wait_freezes": {
             "time": 1000,
             "threshold": 0.95
         },
+        "action": {
+            "type": "Click"
+        },
         "next": [
+            "每日探索_芯片仓库上限确认",
             "扫荡成功"
         ]
     },
@@ -394,5 +433,399 @@
         "next": [
             "扫荡"
         ]
+    },
+    "检查体力-白-放宽": {
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [
+                    730,
+                    547,
+                    56,
+                    38
+                ],
+                "method": 4,
+                "lower": [
+                    205,
+                    205,
+                    205
+                ],
+                "upper": [
+                    255,
+                    255,
+                    255
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 1000,
+            "threshold": 0.95
+        },
+        "next": [
+            "增加次数"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 2689,
+                "y": 228
+            }
+        }
+    },
+    "自选-次数1": {
+        "enabled": false,
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    946,
+                    541,
+                    127,
+                    39
+                ],
+                "expected": "开始战斗"
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 1000,
+            "threshold": 0.95
+        },
+        "action": {
+            "type": "Click"
+        },
+        "next": [
+            "开启加成",
+            "扫荡成功"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 332,
+                "y": -101
+            }
+        }
+    },
+    "自选-次数10": {
+        "enabled": false,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    503,
+                    531,
+                    84,
+                    59
+                ],
+                "template": "选择次数.png"
+            }
+        },
+        "action": "Custom",
+        "custom_action": "daily_chip_reward",
+        "custom_action_param": {
+            "operation": "set_sweep_count",
+            "target": 10
+        },
+        "post_delay": 900,
+        "next": [
+            "开始战斗"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 332,
+                "y": 2992
+            }
+        }
+    },
+    "自选-次数2": {
+        "enabled": false,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    503,
+                    531,
+                    84,
+                    59
+                ],
+                "template": "选择次数.png"
+            }
+        },
+        "action": "Custom",
+        "custom_action": "daily_chip_reward",
+        "custom_action_param": {
+            "operation": "set_sweep_count",
+            "target": 2
+        },
+        "post_delay": 900,
+        "next": [
+            "开始战斗"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 332,
+                "y": 232
+            }
+        }
+    },
+    "自选-次数3": {
+        "enabled": false,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    503,
+                    531,
+                    84,
+                    59
+                ],
+                "template": "选择次数.png"
+            }
+        },
+        "action": "Custom",
+        "custom_action": "daily_chip_reward",
+        "custom_action_param": {
+            "operation": "set_sweep_count",
+            "target": 3
+        },
+        "post_delay": 900,
+        "next": [
+            "开始战斗"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 332,
+                "y": 577
+            }
+        }
+    },
+    "自选-次数4": {
+        "enabled": false,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    503,
+                    531,
+                    84,
+                    59
+                ],
+                "template": "选择次数.png"
+            }
+        },
+        "action": "Custom",
+        "custom_action": "daily_chip_reward",
+        "custom_action_param": {
+            "operation": "set_sweep_count",
+            "target": 4
+        },
+        "post_delay": 900,
+        "next": [
+            "开始战斗"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 332,
+                "y": 922
+            }
+        }
+    },
+    "自选-次数5": {
+        "enabled": false,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    503,
+                    531,
+                    84,
+                    59
+                ],
+                "template": "选择次数.png"
+            }
+        },
+        "action": "Custom",
+        "custom_action": "daily_chip_reward",
+        "custom_action_param": {
+            "operation": "set_sweep_count",
+            "target": 5
+        },
+        "post_delay": 900,
+        "next": [
+            "开始战斗"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 332,
+                "y": 1267
+            }
+        }
+    },
+    "自选-次数6": {
+        "enabled": false,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    503,
+                    531,
+                    84,
+                    59
+                ],
+                "template": "选择次数.png"
+            }
+        },
+        "action": "Custom",
+        "custom_action": "daily_chip_reward",
+        "custom_action_param": {
+            "operation": "set_sweep_count",
+            "target": 6
+        },
+        "post_delay": 900,
+        "next": [
+            "开始战斗"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 332,
+                "y": 1612
+            }
+        }
+    },
+    "自选-次数7": {
+        "enabled": false,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    503,
+                    531,
+                    84,
+                    59
+                ],
+                "template": "选择次数.png"
+            }
+        },
+        "action": "Custom",
+        "custom_action": "daily_chip_reward",
+        "custom_action_param": {
+            "operation": "set_sweep_count",
+            "target": 7
+        },
+        "post_delay": 900,
+        "next": [
+            "开始战斗"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 332,
+                "y": 1957
+            }
+        }
+    },
+    "自选-次数8": {
+        "enabled": false,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    503,
+                    531,
+                    84,
+                    59
+                ],
+                "template": "选择次数.png"
+            }
+        },
+        "action": "Custom",
+        "custom_action": "daily_chip_reward",
+        "custom_action_param": {
+            "operation": "set_sweep_count",
+            "target": 8
+        },
+        "post_delay": 900,
+        "next": [
+            "开始战斗"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 332,
+                "y": 2302
+            }
+        }
+    },
+    "自选-次数9": {
+        "enabled": false,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    503,
+                    531,
+                    84,
+                    59
+                ],
+                "template": "选择次数.png"
+            }
+        },
+        "action": "Custom",
+        "custom_action": "daily_chip_reward",
+        "custom_action_param": {
+            "operation": "set_sweep_count",
+            "target": 9
+        },
+        "post_delay": 900,
+        "next": [
+            "开始战斗"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 332,
+                "y": 2647
+            }
+        }
+    },
+    "自选扫荡次数": {
+        "enabled": false,
+        "next": [
+            "自选-次数1",
+            "自选-次数2",
+            "自选-次数3",
+            "自选-次数4",
+            "自选-次数5",
+            "自选-次数6",
+            "自选-次数7",
+            "自选-次数8",
+            "自选-次数9",
+            "自选-次数10"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": -251,
+                "y": 911
+            }
+        }
+    },
+    "次数到10次": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    433,
+                    506,
+                    59,
+                    24
+                ],
+                "expected": [
+                    "10"
+                ]
+            }
+        },
+        "next": [
+            "开始战斗"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 2539,
+                "y": 1544
+            }
+        }
     }
 }

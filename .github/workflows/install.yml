@@ -283,11 +283,23 @@ jobs:
     needs: [meta, windows, linux, macos, changelog]
     runs-on: ubuntu-latest
     steps:
+      - name: Check whether this release has already been published
+        id: published
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.meta.outputs.tag }}
+        run: |
+          if [[ "$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null)" == false ]]; then
+            echo 'exists=true' >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/download-artifact@v4
+        if: steps.published.outputs.exists != 'true'
         with:
           path: assets
 
       - name: Process and package artifacts
+        if: steps.published.outputs.exists != 'true'
         run: |
           cd assets
           for f in *; do
@@ -332,6 +344,7 @@ jobs:
           done
 
       - uses: softprops/action-gh-release@v2.2.2
+        if: steps.published.outputs.exists != 'true'
         with:
           files: assets/*
           tag_name: ${{ needs.meta.outputs.tag }}
@@ -340,6 +353,7 @@ jobs:
           prerelease: ${{ needs.meta.outputs.is_prerelease == 'true' }}
 
       - name: Trigger MirrorChyanUploading
+        if: steps.published.outputs.exists != 'true'
         run: |
           gh workflow run --repo $GITHUB_REPOSITORY mirrorchyan
           gh workflow run --repo $GITHUB_REPOSITORY mirrorchyan_release_note

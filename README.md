@@ -9,12 +9,14 @@
 
 1. 启动游戏
 2. 每日免费礼包
-3. 每日探索(只使用自然回复的燃料)
-4. 模拟军演(只打第一个，次数耗尽为止)
+3. 每日探索（默认按关卡可用上限扫荡，体力药需主动开启）
+4. 镜像竞技（按战力和积分选敌，默认打完免费挑战次数）
 5. 基建(换班+好友换抽)
-6. 周本(支持第一关(45微晶)、第五关(120微晶)。需提前配好一队)
+6. 周本（碎星虚影先领可领的奖励，再挑战至本周 600 微晶。需提前配好一队）
 7. 领取奖励(邮箱+每日+通行证)
 8. 关闭游戏
+
+此外还提供军演竞技（角斗场）、主线刷取、芯片制造和筛选等可选任务。
 
 ## 使用说明
 
@@ -27,9 +29,9 @@
 
 ### Windows
 
-- 对于绝大部分用户，请下载 `MCCA-win-x86_64-vXXX.zip`
-- 若确定自己的电脑是 arm 架构，请下载 `MCCA-win-aarch64-vXXX.zip`
-- 解压后运行 `MaaPiCli.exe` 即可
+- 下载 `MCCA-win-x86_64-v1.7.8.zip`，解压到独立目录，运行 `MFAAvalonia.exe`。
+- 需要 x64 .NET 10 Runtime。Python 和任务依赖随包提供。
+- 首次运行请选择你的模拟器与日常任务。镜像竞技默认打满免费次数。
 
 
 ### macOS
@@ -49,10 +51,10 @@
 
 ## 图形化界面
 
-- 本地兼容包使用 [MFAAvalonia](https://github.com/MaaXYZ/MFAAvalonia) v2.16.4，目前只打包 Windows x64
+- Windows 正式包使用 [MFAAvalonia](https://github.com/MaaXYZ/MFAAvalonia) v2.16.4
 - 图形化界面需要 x64 .NET 10 Runtime
 - 解压后运行 `MFAAvalonia.exe`
-- 界面若提示资源更新到 `v1.7.5`，请勿更新；该提示指向未包含本地修复的旧上游资源
+- MCCA 的更新从本仓库的 Release 下载。
 
 ## 其他说明
 
@@ -85,7 +87,7 @@
 在仓库根目录运行以下命令，可使用固定版本的官方组件打包 Windows x64 版本：
 
 ```powershell
-python tools/build_windows.py --output D:/AgentWorkSpace/builds/MCCA-win-x64-fixed-20261107
+python tools/build_windows.py --output build/MCCA-win-x86_64-v1.7.8
 ```
 
 脚本会校验依赖压缩包的 SHA-256，生成程序目录、ZIP 和 `BUILD-MANIFEST.json`。

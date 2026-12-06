@@ -6,6 +6,7 @@ import importlib.util
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import urllib.request
 import zipfile
@@ -24,7 +25,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True,
                         help="New output directory; must not already exist")
     parser.add_argument("--cache", type=Path, default=ROOT / "build" / "downloads")
-    parser.add_argument("--version", default="v1.7.7")
+    project_version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+    parser.add_argument("--version", default=f"v{project_version}")
     args = parser.parse_args()
     output = args.output.resolve()
     if output.exists():
@@ -70,6 +72,42 @@ def main():
     shutil.copytree(extracted[1], output, dirs_exist_ok=True,
                     ignore=lambda directory, names: ["plugins"]
                     if Path(directory) == extracted[1] and "plugins" in names else [])
+
+    # Agent tasks require an isolated embedded Python. Source checkouts use
+    # .venv, while release/test packages must be fully self-contained.
+    python_setup_spec = importlib.util.spec_from_file_location(
+        "mcca_setup_embed_python", ROOT / "tools/ci/setup_embed_python.py"
+    )
+    python_setup = importlib.util.module_from_spec(python_setup_spec)
+    python_setup_spec.loader.exec_module(python_setup)
+    python_setup.DEST_DIR = str(output / "python")
+    python_setup.main()
+    embedded_python = output / "python/python.exe"
+    if not embedded_python.is_file():
+        raise FileNotFoundError(f"Embedded Python was not created: {embedded_python}")
+    subprocess.run(
+        [
+            str(embedded_python),
+            "-m",
+            "pip",
+            "install",
+            "-r",
+            str(ROOT / "agent/requirements.txt"),
+        ],
+        check=True,
+    )
+    installer.install_agent()
+
+    subprocess.run(
+        [
+            str(embedded_python),
+            "-c",
+            "import importlib.metadata as m; import maa; "
+            "assert m.version('maafw').lstrip('v') == '5.14.3'",
+        ],
+        cwd=output,
+        check=True,
+    )
     native = output / "runtimes/win-x64/native/MaaFramework.dll"
     assert hashlib.sha256(native.read_bytes()).digest() == hashlib.sha256(
         (output / "MaaFramework.dll").read_bytes()).digest()
@@ -84,11 +122,8 @@ def main():
         f"MCCA {args.version} Windows x64 - compatibility build\n\n"
         "Start MFAAvalonia.exe. Requires the x64 .NET 10 Runtime.\n"
         "Configure your emulator before running tasks.\n"
-        "This build migrates is_sub/interrupt to JumpBack and includes tested\n"
-        "repairs for daily gifts, time-limited trade, weekly-stage paging,\n"
-        "daily boost popups, and the weekly activity entry.\n"
-        "Do not install an older resource package over this build, because it\n"
-        "would replace these local repairs.\n"
+        "Includes the embedded Python runtime and the MCCA task agent.\n"
+        "Download MCCA updates from https://github.com/Airlient/MCCA/releases\n"
         "No existing installation or user settings have been copied.\n\n"
         "Upstream source and licenses:\n"
         "MCCA (MIT): https://github.com/Airlient/MCCA\n"

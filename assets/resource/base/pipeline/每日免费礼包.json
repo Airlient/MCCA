@@ -57,13 +57,13 @@
             },
             {
                 "recognition": "OCR",
-                "expected": "^免费$",
+                "expected": "^(免费|剩余\\s*1)$",
                 "roi": "daily_gift",
                 "roi_offset": [
                     -40,
-                    25,
+                    -40,
                     80,
-                    100
+                    165
                 ]
             }
         ],
@@ -192,5 +192,29 @@
         "next": [
             "进入首页"
         ]
+    },
+    "每日免费礼包": {
+        "next": [
+            "[JumpBack]子任务_关闭公告",
+            "DailyGift",
+            "Shop",
+            "[JumpBack]子任务_进入首页"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": -46,
+                "y": 69
+            }
+        }
+    },
+    "每日免费礼包_完成": {
+        "action": "DoNothing",
+        "focus": "每日免费礼包任务完成，停留在补给站",
+        "$__mpe_code": {
+            "position": {
+                "x": 1948,
+                "y": 340
+            }
+        }
     }
 }
