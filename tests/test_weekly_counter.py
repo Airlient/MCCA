@@ -4,7 +4,6 @@ import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "agent"))
@@ -12,34 +11,31 @@ from weekly_run_counter import (  # noqa: E402
     WeeklyRunCounterAction,
     WeeklyRunReached,
     _session,
-    configured_target,
 )
 
 
-def config_for(index, continuing=True):
-    return {
-        "TaskItems": [{
-            "entry": "周本",
-            "option": [{
-                "name": "周本_领奖后处理",
-                "index": int(continuing),
-                "sub_options": [{"name": "周本_挑战次数", "index": index}],
-            }],
-        }],
-    }
-
-
 def test():
+    root = Path(__file__).resolve().parent.parent
+    interface = json.loads((root / "assets/interface.json").read_text(encoding="utf-8"))
+    pipeline = json.loads(
+        (root / "assets/resource/base/pipeline/周本.json").read_text(encoding="utf-8")
+    )
+    init_node = "周本_次数初始化"
+    count_cases = interface["option"]["周本_挑战次数"]["cases"]
+    reward_cases = interface["option"]["周本_领奖后处理"]["cases"]
     context = SimpleNamespace(tasker=SimpleNamespace(running=True, stopping=False))
     action = WeeklyRunCounterAction()
     reached = WeeklyRunReached()
 
-    for target in (1, 3, 10):
-        config = config_for(target - 1)
-        assert configured_target(config) == target
-        path = SimpleNamespace(read_text=lambda **_: json.dumps(config))
-        with patch("weekly_run_counter.instance_config_path", return_value=path):
-            assert action.run(context, SimpleNamespace(custom_action_param='{"operation":"init"}'))
+    def initialize(params):
+        return action.run(context, SimpleNamespace(custom_action_param=json.dumps(params)))
+
+    assert "周本_挑战次数" in reward_cases[1]["option"]
+    assert [case["name"] for case in count_cases] == [str(n) for n in range(1, 11)]
+    for count_case in count_cases:
+        target = int(count_case["name"])
+        params = count_case["pipeline_override"][init_node]["custom_action_param"]
+        assert initialize(params)
         assert _session == {"target": target, "completed": 0}
         for completed in range(1, target + 1):
             assert reached.analyze(context, None) is None
@@ -47,17 +43,19 @@ def test():
             assert _session["completed"] == completed
         assert reached.analyze(context, None) is not None
 
-    assert configured_target(config_for(9, continuing=False)) == 1
-    automatic = config_for(0)
-    automatic["TaskItems"][0]["option"][0]["index"] = 2
-    path = SimpleNamespace(read_text=lambda **_: json.dumps(automatic))
-    with patch("weekly_run_counter.instance_config_path", return_value=path):
-        assert action.run(context, SimpleNamespace(custom_action_param='{"operation":"init"}'))
+    claim_only = reward_cases[0]["pipeline_override"]
+    assert claim_only["周本_碎星虚影_分派"]["next"] == ["周本_领完即结束"]
+    assert initialize(claim_only[init_node]["custom_action_param"])
+    assert _session == {"target": 0, "completed": 0}
+
+    assert initialize(pipeline[init_node]["custom_action_param"])
     for _ in range(2):
         assert action.run(context, SimpleNamespace(custom_action_param='{"operation":"complete"}'))
         assert reached.analyze(context, None) is None
     assert _session == {"target": None, "completed": 2}
-    print("WEEKLY_COUNTER_OK (1, 3, 10 runs and reward cap mode)")
+    assert not initialize({"operation": "init", "target": 11})
+    assert not _session
+    print("WEEKLY_COUNTER_OK (all 10 run counts, claim only, and reward cap mode)")
 
 
 if __name__ == "__main__":

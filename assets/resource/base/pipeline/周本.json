@@ -723,7 +723,8 @@
         "action": "Custom",
         "custom_action": "weekly_run_count",
         "custom_action_param": {
-            "operation": "init"
+            "operation": "init",
+            "target": null
         },
         "next": [
             "首页_出击",

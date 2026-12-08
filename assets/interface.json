@@ -3101,6 +3101,12 @@
                 {
                     "name": "领取完奖励就结束",
                     "pipeline_override": {
+                        "周本_次数初始化": {
+                            "custom_action_param": {
+                                "operation": "init",
+                                "target": 0
+                            }
+                        },
                         "周本_碎星虚影_分派": {
                             "next": [
                                 "周本_领完即结束"
@@ -3153,34 +3159,114 @@
             "default_case": "1",
             "cases": [
                 {
-                    "name": "1"
+                    "name": "1",
+                    "pipeline_override": {
+                        "周本_次数初始化": {
+                            "custom_action_param": {
+                                "operation": "init",
+                                "target": 1
+                            }
+                        }
+                    }
                 },
                 {
-                    "name": "2"
+                    "name": "2",
+                    "pipeline_override": {
+                        "周本_次数初始化": {
+                            "custom_action_param": {
+                                "operation": "init",
+                                "target": 2
+                            }
+                        }
+                    }
                 },
                 {
-                    "name": "3"
+                    "name": "3",
+                    "pipeline_override": {
+                        "周本_次数初始化": {
+                            "custom_action_param": {
+                                "operation": "init",
+                                "target": 3
+                            }
+                        }
+                    }
                 },
                 {
-                    "name": "4"
+                    "name": "4",
+                    "pipeline_override": {
+                        "周本_次数初始化": {
+                            "custom_action_param": {
+                                "operation": "init",
+                                "target": 4
+                            }
+                        }
+                    }
                 },
                 {
-                    "name": "5"
+                    "name": "5",
+                    "pipeline_override": {
+                        "周本_次数初始化": {
+                            "custom_action_param": {
+                                "operation": "init",
+                                "target": 5
+                            }
+                        }
+                    }
                 },
                 {
-                    "name": "6"
+                    "name": "6",
+                    "pipeline_override": {
+                        "周本_次数初始化": {
+                            "custom_action_param": {
+                                "operation": "init",
+                                "target": 6
+                            }
+                        }
+                    }
                 },
                 {
-                    "name": "7"
+                    "name": "7",
+                    "pipeline_override": {
+                        "周本_次数初始化": {
+                            "custom_action_param": {
+                                "operation": "init",
+                                "target": 7
+                            }
+                        }
+                    }
                 },
                 {
-                    "name": "8"
+                    "name": "8",
+                    "pipeline_override": {
+                        "周本_次数初始化": {
+                            "custom_action_param": {
+                                "operation": "init",
+                                "target": 8
+                            }
+                        }
+                    }
                 },
                 {
-                    "name": "9"
+                    "name": "9",
+                    "pipeline_override": {
+                        "周本_次数初始化": {
+                            "custom_action_param": {
+                                "operation": "init",
+                                "target": 9
+                            }
+                        }
+                    }
                 },
                 {
-                    "name": "10"
+                    "name": "10",
+                    "pipeline_override": {
+                        "周本_次数初始化": {
+                            "custom_action_param": {
+                                "operation": "init",
+                                "target": 10
+                            }
+                        }
+                    }
                 }
             ]
         },

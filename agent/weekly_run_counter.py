@@ -6,39 +6,11 @@ import logging
 from maa.custom_action import CustomAction
 from maa.custom_recognition import CustomRecognition
 
-from chip_filter_flow import instance_config_path
 from stop_guard import ensure_running
 
 
 log = logging.getLogger("laa.weekly_run_counter")
 _session = {}
-
-
-def configured_target(config):
-    task = next(
-        (item for item in config.get("TaskItems", []) if item.get("entry") == "周本"),
-        None,
-    )
-    if task is None:
-        raise ValueError("当前实例没有周本任务配置")
-    reward_option = next(
-        (item for item in task.get("option", []) if item.get("name") == "周本_领奖后处理"),
-        {},
-    )
-    reward_index = reward_option.get("index", 2)
-    if reward_index == 2:
-        return None
-    if reward_index != 1:
-        return 1
-    count_option = next(
-        (item for item in reward_option.get("sub_options", [])
-         if item.get("name") == "周本_挑战次数"),
-        {},
-    )
-    index = count_option.get("index", 0)
-    if not isinstance(index, int) or not 0 <= index < 10:
-        raise ValueError(f"周本自定次数无效：{index}")
-    return index + 1
 
 
 class WeeklyRunCounterAction(CustomAction):
@@ -48,13 +20,17 @@ class WeeklyRunCounterAction(CustomAction):
             param = json.loads(getattr(argv, "custom_action_param", None) or "{}")
             operation = param.get("operation")
             if operation == "init":
-                config = json.loads(instance_config_path().read_text(encoding="utf-8-sig"))
                 _session.clear()
-                _session.update(target=configured_target(config), completed=0)
-                if _session["target"] is None:
+                target = param.get("target")
+                if target is not None and (type(target) is not int or not 0 <= target <= 10):
+                    raise ValueError(f"周本挑战次数无效：{target!r}")
+                _session.update(target=target, completed=0)
+                if target is None:
                     log.info("周本挑战目标：打满本周报酬")
+                elif target == 0:
+                    log.info("周本挑战目标：只领取奖励")
                 else:
-                    log.info("周本挑战目标：%d 次", _session["target"])
+                    log.info("周本挑战目标：%d 次", target)
                 return True
             if operation == "complete" and "completed" in _session:
                 _session["completed"] += 1

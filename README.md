@@ -29,7 +29,7 @@
 
 ### Windows
 
-- 下载 `MCCA-win-x86_64-v1.7.8.zip`，解压到独立目录，运行 `MFAAvalonia.exe`。
+- 下载 `MCCA-win-x86_64-v1.7.9.zip`，解压到独立目录，运行 `MFAAvalonia.exe`。
 - 需要 x64 .NET 10 Runtime。Python 和任务依赖随包提供。
 - 首次运行请选择你的模拟器与日常任务。镜像竞技默认打满免费次数。
 
@@ -87,7 +87,7 @@
 在仓库根目录运行以下命令，可使用固定版本的官方组件打包 Windows x64 版本：
 
 ```powershell
-python tools/build_windows.py --output build/MCCA-win-x86_64-v1.7.8
+python tools/build_windows.py --output build/MCCA-win-x86_64-v1.7.9
 ```
 
 脚本会校验依赖压缩包的 SHA-256，生成程序目录、ZIP 和 `BUILD-MANIFEST.json`。
