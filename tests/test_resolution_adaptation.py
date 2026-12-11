@@ -130,19 +130,45 @@ def test_creation_particle_count_is_image_located_and_verified_as_three():
     data = json.loads(path.read_text(encoding="utf-8-sig"))
     calibrate = data["创生微粒_次数校准为3"]
     verify = data["创生微粒_确认次数为3"]
+    detect = data["创生微粒_检测次数为3"]
     increment = data["创生微粒_识别并点击加号"]
-    assert calibrate["next"] == ["创生微粒_确认次数为3", "创生微粒_识别并点击加号"]
+    assert data["创生微粒_点击扫荡"]["next"] == [
+        "创生微粒_次数弹窗接续", "创生微粒_次数校准为3",
+    ]
+    assert data["创生微粒_次数弹窗接续"]["next"] == ["创生微粒_次数校准为3"]
+    assert recognition_param(calibrate, "expected") == "^开始\\s*战斗$"
+    assert calibrate["timeout"] == 10000
+    assert calibrate["next"] == [
+        "创生微粒_确认次数为3", "创生微粒_检测次数为3",
+        "创生微粒_不足3张时已选满", "创生微粒_识别并点击加号",
+    ]
     assert recognition_type(verify) == "OCR"
     assert recognition_param(verify, "expected") == ["^3$"]
     assert recognition_param(verify, "only_rec") is True
-    assert verify["next"] == ["开始战斗"]
-    assert recognition_type(increment) == "TemplateMatch"
-    template = recognition_param(increment, "template")
+    assert recognition_param(detect, "expected") == "^3$"
+    assert verify["next"] == detect["next"] == ["开始战斗"]
+    short = data["创生微粒_不足3张时已选满"]
+    assert [recognition_param(node, "expected") for node in short["all_of"]] == [
+        "^[12]$", "^[12]$", "^0$",
+    ]
+    assert short["next"] == ["开始战斗"]
+    assert recognition_type(increment) == "And"
+    count_check, plus = increment["all_of"]
+    assert recognition_param(count_check, "expected") == "^[12]$"
+    assert recognition_type(plus) == "TemplateMatch"
+    template = recognition_param(plus, "template")
     assert template == "选择次数.png"
     assert (ROOT / "assets" / "resource" / "base" / "image" / template).is_file()
-    assert recognition_param(increment, "roi") == [503, 531, 84, 59]
+    assert increment["box_index"] == 1
+    assert increment["max_hit"] == 2
     assert "target" not in action_param(increment)
     assert increment["next"] == ["创生微粒_次数校准为3"]
+
+    stage_next = data["创生微粒_关卡01页面"]["next"]
+    assert stage_next.index("创生微粒_扫荡未解锁") < stage_next.index("创生微粒_点击扫荡")
+    locked = data["创生微粒_扫荡未解锁"]
+    assert locked["action"] == "DoNothing"
+    assert locked["next"] == ["创生微粒_完成后返回主界面"]
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import json
 import logging
+import re
 import shutil
 import sys
 import tempfile
@@ -836,7 +837,7 @@ def test_stamina_mode_option_is_reachable_in_the_ui():
         "使用燃料界面": {"enabled": True, "next": ["通用-返回主页"]},
         "扫荡结束": {"next": ["通用-返回主页"]},
         "扫荡成功": {"next": ["每日探索_扫荡后已回首页", "[JumpBack]扫荡升级", "扫荡成功-检查", "扫荡结束"]},
-        "扫荡成功-检查": {"next": ["每日探索_扫荡后已回首页", "扫荡成功-检查", "扫荡结束"]},
+        "扫荡成功-检查": {"next": ["每日探索_扫荡后已回首页", "扫荡结束"]},
     }
     auto = merged["每日探索_自动选最大次数"]
     assert auto["custom_action_param"] == {"operation": "set_sweep_maximum"}
@@ -847,6 +848,20 @@ def test_stamina_mode_option_is_reachable_in_the_ui():
                 "每日探索_使用体力药-自定", "每日探索_体力药类型",
                 "每日探索_体力药数量"):
         assert key in option, key
+
+
+def test_sweep_result_does_not_click_the_sweep_button_or_loop():
+    pipeline = _load_pipeline("通用-扫荡.json")
+    success = pipeline["扫荡成功"]
+    followup = pipeline["扫荡成功-检查"]
+    stage = pipeline["扫荡结束"]
+    for node in (success, followup):
+        assert re.search(node["expected"], "扫荡成功")
+        assert not re.search(node["expected"], "扫荡")
+        assert not re.search(node["expected"], "扫荡次数")
+    assert followup["next"] == ["扫荡结束"]
+    assert re.search(stage["expected"], "扫荡")
+    assert not re.search(stage["expected"], "扫荡成功")
 
 
 if __name__ == "__main__":
