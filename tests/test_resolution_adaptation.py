@@ -139,7 +139,7 @@ def test_creation_particle_count_is_image_located_and_verified_as_three():
     assert recognition_param(calibrate, "expected") == "^开始\\s*战斗$"
     assert calibrate["timeout"] == 10000
     assert calibrate["next"] == [
-        "创生微粒_确认次数为3", "创生微粒_检测次数为3",
+        "创生微粒_弹窗无票", "创生微粒_确认次数为3", "创生微粒_检测次数为3",
         "创生微粒_不足3张时已选满", "创生微粒_识别并点击加号",
     ]
     assert recognition_type(verify) == "OCR"
@@ -165,6 +165,16 @@ def test_creation_particle_count_is_image_located_and_verified_as_three():
     assert increment["next"] == ["创生微粒_次数校准为3"]
 
     stage_next = data["创生微粒_关卡01页面"]["next"]
+    stage_entry = data["创生微粒_进入超维跃升关卡01"]
+    assert recognition_param(stage_entry, "expected") == "^超维跃升$"
+    assert "target" not in action_param(stage_entry)
+    assert stage_next[0] == "创生微粒_票数为0结束"
+    for name in ("创生微粒_票数为0结束", "创生微粒_弹窗无票"):
+        empty = data[name]
+        assert recognition_type(empty) == "And"
+        assert recognition_param(empty["all_of"][1], "expected") == "^0$"
+        assert empty["next"] == ["创生微粒_完成后返回主界面"]
+    assert data["创生微粒_票数为0结束"]["all_of"][1]["replace"] == [["。", "0"]]
     assert stage_next.index("创生微粒_扫荡未解锁") < stage_next.index("创生微粒_点击扫荡")
     locked = data["创生微粒_扫荡未解锁"]
     assert locked["action"] == "DoNothing"

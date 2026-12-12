@@ -125,6 +125,7 @@
         "expected": "^开始\\s*战斗$",
         "timeout": 10000,
         "next": [
+            "创生微粒_弹窗无票",
             "创生微粒_确认次数为3",
             "创生微粒_检测次数为3",
             "创生微粒_不足3张时已选满",
@@ -322,19 +323,22 @@
         ]
     },
     "创生微粒_票数为0结束": {
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    1070,
-                    535,
-                    200,
-                    80
-                ],
-                "expected": "票数数量：0",
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [1080, 551, 137, 41],
+                "expected": "票数数量"
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1213, 560, 24, 32],
+                "replace": [["。", "0"]],
+                "expected": "^0$",
+                "only_rec": true,
                 "threshold": 0.2
             }
-        },
+        ],
         "focus": "本周超维跃升门票已用完",
         "next": [
             "创生微粒_完成后返回主界面"
@@ -345,6 +349,28 @@
                 "y": 753
             }
         }
+    },
+    "创生微粒_弹窗无票": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [594, 504, 64, 36],
+                "expected": "^现在"
+            },
+            {
+                "recognition": "OCR",
+                "roi": [730, 500, 80, 45],
+                "expected": "^0$"
+            }
+        ],
+        "action": "Click",
+        "target": [1130, 659, 65, 30],
+        "post_delay": 600,
+        "focus": "本周超维跃升门票已用完，关闭扫荡弹窗",
+        "next": [
+            "创生微粒_完成后返回主界面"
+        ]
     },
     "创生微粒_扫荡未解锁": {
         "recognition": "And",
@@ -402,27 +428,16 @@
             "type": "OCR",
             "param": {
                 "roi": [
-                    300,
-                    95,
-                    500,
-                    170
+                    940,
+                    250,
+                    195,
+                    63
                 ],
-                "expected": [
-                    "可获得角色超维跃升",
-                    "超维跃升"
-                ]
+                "expected": "^超维跃升$"
             }
         },
         "action": {
-            "type": "Click",
-            "param": {
-                "target": [
-                    1045,
-                    280,
-                    30,
-                    35
-                ]
-            }
+            "type": "Click"
         },
         "post_delay": 1500,
         "next": [
