@@ -24,6 +24,11 @@ DEFAULT_ROI = [140, 240, 970, 360]        # 商品区（两行的名字行与价
 # 右上角代币数量。左边界必须够靠左：实测 1200 会把千位的 3 切掉，
 # 3895 被读成 895 -> 会被误判成买不起而提前结束任务。
 DEFAULT_TOKENS_ROI = [1130, 10, 170, 60]
+PURCHASE_DIALOG_ROI = [280, 125, 720, 520]
+PURCHASE_REJECTED = re.compile(
+    r"(?:代币|货币|余额|道具|资源|材料|兑换币|数量).{0,8}不足"
+    r"|不足以(?:购买|兑换)|(?:购买|兑换)失败"
+)
 
 MAX_COLUMN_OFFSET = 160    # 名字与价格的水平中心偏差上限（列间距约 240）
 MIN_GAP, MAX_GAP = 0, 140  # 价格相对名字底边的垂直间距范围
@@ -45,9 +50,10 @@ def log(message):
 
 def _param(argv):
     try:
-        return json.loads(argv.custom_recognition_param or "{}")
+        params = json.loads(argv.custom_recognition_param or "{}")
     except json.JSONDecodeError:
         return {}
+    return params if isinstance(params, dict) else {}
 
 
 def _text_of(item):
@@ -96,6 +102,27 @@ def _ocr(context, argv, roi):
     if not reco or not reco.hit:
         return []
     return list(getattr(reco, "all_results", None) or [])
+
+
+class AlienShopPurchaseBlocked(CustomRecognition):
+    """识别购买失败提示，或确认购买后仍停留的商品弹窗。"""
+
+    def analyze(self, context, argv):
+        results = _ocr(context, argv, PURCHASE_DIALOG_ROI)
+        labels = [re.sub(r"\s+", "", _text_of(result)) for result in results]
+        rejected = any(PURCHASE_REJECTED.search(label) for label in labels)
+        purchase_dialog = any("购买内容" in label for label in labels) or (
+            any("售价" in label for label in labels) and "购买" in labels
+        )
+        if not rejected and not (_param(argv).get("include_purchase_dialog") and purchase_dialog):
+            return None
+
+        # 余额不足提示的「确定」会前往获取货币，商品窗的确认按钮可能会提交购买。
+        for button in ("取消", "知道了", "关闭"):
+            for label, result in zip(labels, results):
+                if label == button and (box := _box_of(result)) is not None:
+                    return CustomRecognition.AnalyzeResult(box=box, detail={"button": button})
+        return CustomRecognition.AnalyzeResult(box=(0, 0, 0, 0), detail={"button": None})
 
 
 def read_tokens(context, argv, roi=None):
@@ -214,13 +241,15 @@ class AlienShopBroke(CustomRecognition):
             return None
 
         box, remain, unit = card
-        if remain is None:
-            log("alien_shop_broke：%s 读不到剩余数量，按可买处理" % name)
-            return None
-
         tokens = read_tokens(context, argv, tokens_roi)
         if tokens is None:
             log("alien_shop_broke：代币读不到，按可买处理")
+            return None
+
+        if remain is None:
+            if tokens < unit:
+                log("  %s：剩余数量不明，代币 %d 低于单价 %d，本轮跳过" % (name, tokens, unit))
+                _defer_item(argv, name)
             return None
 
         need = remain * unit

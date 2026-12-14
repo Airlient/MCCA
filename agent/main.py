@@ -21,8 +21,9 @@ from maa.toolkit import Toolkit
 from my_action import MyCustomAction
 from my_reco import MyRecongition
 from number_lt import NumberLessThan
-from alien_shop import AlienShopBroke, AlienShopItem, AlienShopRowState
+from alien_shop import AlienShopBroke, AlienShopItem, AlienShopPurchaseBlocked, AlienShopRowState
 from alien_shop_marker import (
+    AlienShopCancelPurchase,
     AlienShopConfirmPurchase,
     AlienShopHasActionableMissing,
     AlienShopHasMissing,
@@ -57,6 +58,7 @@ AgentServer.custom_recognition("my_reco_222")(MyRecongition)
 AgentServer.custom_recognition("number_lt")(NumberLessThan)
 AgentServer.custom_recognition("alien_shop_item")(AlienShopItem)
 AgentServer.custom_recognition("alien_shop_broke")(AlienShopBroke)
+AgentServer.custom_recognition("alien_shop_purchase_blocked")(AlienShopPurchaseBlocked)
 AgentServer.custom_recognition("alien_shop_row_state")(AlienShopRowState)
 AgentServer.custom_recognition("alien_shop_week_done")(AlienShopWeekDone)
 AgentServer.custom_recognition("alien_shop_has_missing")(AlienShopHasMissing)
@@ -64,6 +66,7 @@ AgentServer.custom_recognition("alien_shop_has_actionable_missing")(
     AlienShopHasActionableMissing
 )
 AgentServer.custom_action("alien_shop_mark")(AlienShopMark)
+AgentServer.custom_action("alien_shop_cancel_purchase")(AlienShopCancelPurchase)
 AgentServer.custom_action("alien_shop_confirm_purchase")(AlienShopConfirmPurchase)
 AgentServer.custom_action("alien_shop_reset")(AlienShopReset)
 AgentServer.custom_action("基建_订单群_检查配置")(BaseOrderGroupCheckConfig)

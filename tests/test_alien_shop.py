@@ -204,6 +204,61 @@ def test_purchase_is_marked_only_after_reward_confirmation():
     assert 91 not in alien_shop_marker._PENDING_PURCHASES
 
 
+def test_purchase_error_dismisses_and_defers_without_marking_week_done():
+    task_id = 92
+    alien_shop_marker.remember_pending_purchase(task_id, "数据协议")
+    results = [
+        item("当前使用货币不足，是否前往获取", (490, 307, 300, 26)),
+        item("取消", (450, 430, 55, 40)),
+        item("确定", (775, 430, 55, 40)),
+    ]
+    with patch.object(alien_shop, "_ocr", return_value=results):
+        found = alien_shop.AlienShopPurchaseBlocked().analyze(None, argv(task_id))
+    assert found is not None and found.detail == {"button": "取消"}
+    context = SimpleNamespace(tasker=SimpleNamespace(controller=SimpleNamespace()))
+    with (
+        patch.object(alien_shop_marker, "mark_item") as mark,
+        patch.object(context.tasker.controller, "post_click", create=True) as click,
+    ):
+        click.return_value.wait.return_value.succeeded = True
+        assert alien_shop_marker.AlienShopCancelPurchase().run(context, argv(task_id, box=found.box))
+        click.assert_called_once_with(477, 450)
+        mark.assert_not_called()
+    assert task_id not in alien_shop_marker._PENDING_PURCHASES
+    assert alien_shop.deferred_items(task_id) == {"数据协议"}
+    assert "数据协议" not in alien_shop.deferred_items(task_id + 1)
+
+
+def test_purchase_dialog_recovery_never_clicks_a_purchase_confirmation():
+    results = [
+        item("购买内容", (480, 235, 110, 28)),
+        item("确认", (580, 465, 110, 40)),
+    ]
+    reco = alien_shop.AlienShopPurchaseBlocked()
+    with patch.object(alien_shop, "_ocr", return_value=results):
+        assert reco.analyze(None, argv(param="null")) is None  # MaaFW sends JSON null for unset parameters.
+        recovery = reco.analyze(None, argv(param='{"include_purchase_dialog": true}'))
+    assert recovery is not None and recovery.box == (0, 0, 0, 0)
+    keys = []
+
+    def press(key):
+        keys.append(key)
+        return SimpleNamespace(wait=lambda: SimpleNamespace(succeeded=True))
+
+    controller = SimpleNamespace(post_click_key=press)
+    context = SimpleNamespace(tasker=SimpleNamespace(controller=controller))
+    assert alien_shop_marker.AlienShopCancelPurchase().run(context, argv(94, box=recovery.box))
+    assert keys == [4]
+
+    with patch.object(alien_shop, "_ocr", return_value=[item("获得物品", (500, 150, 180, 28))]):
+        assert reco.analyze(None, argv(param='{"include_purchase_dialog": true}')) is None
+    with patch.object(alien_shop, "_ocr", return_value=[
+        item("货币不足", (490, 307, 300, 26)), item("确定", (775, 430, 55, 40))
+    ]):
+        rejected = reco.analyze(None, argv(param="null"))
+    assert rejected is not None and rejected.box == (0, 0, 0, 0)
+
+
 def test_pipeline_and_ui_wiring_for_all_items():
     pipeline = json.loads(PIPELINE_PATH.read_text(encoding="utf-8-sig"))
     interface = json.loads(INTERFACE_PATH.read_text(encoding="utf-8-sig"))
@@ -219,9 +274,16 @@ def test_pipeline_and_ui_wiring_for_all_items():
             "异星灰域_购买_" + name,
         }
         buy = pipeline["异星灰域_购买_" + name]
+        assert buy["next"][0] == "异星灰域_购买不足提示"
         assert not any(node.startswith("异星灰域_标记完成_") for node in buy["next"])
 
-    assert pipeline["异星灰域_点购买"]["next"][0] == "异星灰域_购买成功确认"
+    assert pipeline["异星灰域_数量最大"]["next"][0] == "异星灰域_购买不足提示"
+    assert pipeline["异星灰域_点购买"]["next"][:2] == [
+        "异星灰域_购买成功确认", "异星灰域_购买弹窗恢复"
+    ]
+    recover = pipeline["异星灰域_购买弹窗恢复"]
+    assert recover["custom_action"] == "alien_shop_cancel_purchase"
+    assert recover["max_hit"] > 0 and "异星灰域_页面就绪" in recover["next"]
     confirm = pipeline["异星灰域_购买成功确认"]
     assert confirm["custom_action"] == "alien_shop_confirm_purchase"
     assert confirm["recognition"]["param"]["expected"] == ["获得物品"]

@@ -308,6 +308,27 @@ def remember_pending_purchase(task_id, item):
         log("已识别待购买商品，等待购买成功弹窗确认：%s" % item)
 
 
+class AlienShopCancelPurchase(CustomAction):
+    """关掉失败/遗留的购买弹窗，暂缓商品，不写周标记。"""
+
+    def run(self, context, argv) -> bool:
+        from alien_shop import _defer_item
+
+        pending = _PENDING_PURCHASES.pop(_task_id(argv), {})
+        item = pending.get("item")
+        if item in ALL_ITEMS:
+            _defer_item(argv, item)
+            log("购买未确认，暂缓至下次运行：%s" % item)
+
+        controller = context.tasker.controller
+        x, y, w, h = argv.box
+        if w > 0 and h > 0:
+            job = controller.post_click(int(x + w / 2), int(y + h / 2))
+        else:
+            job = controller.post_click_key(4)  # Android KEYCODE_BACK
+        return job.wait().succeeded
+
+
 class AlienShopConfirmPurchase(CustomAction):
     """仅在识别到「获得物品」后落周标记，并关闭奖励弹窗。"""
 
