@@ -25,11 +25,10 @@
 2. 运行过程MaaPiCli窗口出现红字是正常的
 3. 模拟器不能有中文路径
 4. 模拟器窗口大小要16:9，最好建议是使用720p分辨率
-5. 运行卡住请将debug文件夹中的maa.log发出来，并附带出错时的游戏截图
 
 ### Windows
 
-- 下载 `MCCA-win-x86_64-v1.7.11.zip`，解压到独立目录，运行 `MFAAvalonia.exe`。
+- 下载最新的 `MCCA-win-x86_64-v*.zip`，解压到独立目录，运行 `MFAAvalonia.exe`。[最新版本](https://github.com/Airlient/MCCA/releases/latest)
 - 新建 MFA 配置时可选「日常」预设，默认勾选日常与周常共 10 项，其余任务可在完整列表中按需添加。
 - 需要 x64 .NET 10 Runtime。Python 和任务依赖随包提供。
 - 首次运行请选择你的模拟器与日常任务。镜像竞技默认打满免费次数。
@@ -60,7 +59,6 @@
 ## 其他说明
 
 - 添加 `-d` 参数可跳过交互直接运行任务，如 `./MaaPiCli.exe -d`
-- 反馈问题请附上日志文件 `debug/maa.log`，谢谢！
 
 
 ## How to build
@@ -88,7 +86,7 @@
 在仓库根目录运行以下命令，可使用固定版本的官方组件打包 Windows x64 版本：
 
 ```powershell
-python tools/build_windows.py --output build/MCCA-win-x86_64-v1.7.11
+python tools/build_windows.py --output build/MCCA-win-x86_64
 ```
 
 脚本会校验依赖压缩包的 SHA-256，生成程序目录、ZIP 和 `BUILD-MANIFEST.json`。
@@ -99,10 +97,11 @@ python tools/build_windows.py --output build/MCCA-win-x86_64-v1.7.11
 
 - [MaaFramework 快速开始](https://github.com/MaaXYZ/MaaFramework/blob/main/docs/zh_cn/1.1-%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B.md)
 
-## Join us
+## 维护与反馈
 
-- MCCA 交流群：950540737
-- MaaFramework 开发交流 QQ 群: 595990173
+目前由 Airlient 维护。[维护者主页](https://github.com/Airlient)
+
+问题反馈和功能建议请提交到本仓库。反馈任务卡住或报错时，请附上 MCCA 版本、任务名称、安装目录下的 `debug/maafw.log` 和出错时的游戏截图。[GitHub Issues](https://github.com/Airlient/MCCA/issues)
 
 ## 鸣谢
 
