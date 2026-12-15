@@ -145,10 +145,16 @@ def test_pipeline_exposes_required_control_flow_branches():
         "竞技场_决策完成刷新归零", "竞技场_结算奖励", "竞技场_结算失败",
         "竞技场_关闭结算失败", "竞技场_结算超时", "ArenaDefeat",
     ))
-    assert recognition_param(arena["ArenaDefeat"], "expected") == ["战斗失败"]
+    defeat_titles = ["战斗失败", "战斗实败"]
+    assert recognition_param(arena["ArenaDefeat"], "expected") == defeat_titles
+    duel = load_pipeline("角斗场.json")
+    assert recognition_param(duel["模拟军演_角斗场_战斗失败"], "expected") == defeat_titles
     assert custom_action_param(arena["竞技场_结算失败"]) == {
         "operation": "mark_result", "result": "failure",
     }
+    assert next_list(arena["竞技场_结算失败"]) == ["竞技场_关闭结算失败"]
+    assert next_list(arena["竞技场_关闭结算失败"]) == ["竞技场_等待结算"]
+    assert next_list(arena["竞技场_结算完成"]) == ["竞技场_开始本轮判定"]
     arena_agent = (ROOT / "agent" / "arena_pipeline.py").read_text(encoding="utf-8-sig")
     assert "小于自定目标" not in arena_agent
     assert all(name in chip for name in (
