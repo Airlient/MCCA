@@ -8,6 +8,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import sys
 
+import numpy as np
+
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "agent"))
@@ -39,6 +41,41 @@ def test_leading_zero_price_normalization():
     assert alien_shop._digits("010") == "10"
     assert alien_shop._digits("0300") == "300"
     assert alien_shop._digits("剩余|20") == "20"
+
+
+def test_stock_divider_requires_pixel_evidence_and_the_correct_digit_width():
+    image = np.zeros((20, 72, 3), dtype=np.uint8)
+    box = (0, 0, 72, 20)
+    image[4:16, 45:52] = 220
+    assert alien_shop._stock_digits("剩余11", box, image) == "11"
+    image[5:14, 38:40] = 89
+    with patch.object(alien_shop, "log"):
+        assert alien_shop._stock_digits("剩余11", box, image) == "1"
+        assert alien_shop._stock_digits("剩余14", box, image) == "4"
+        assert alien_shop._stock_digits("剩余|14", box, image) == "14"
+        image[4:16, 55:62] = 220
+        assert alien_shop._stock_digits("剩余11", box, image) == "11"
+        assert alien_shop._stock_digits("剩余14", box, image) == "14"
+        assert alien_shop._stock_digits("剩余120", box, image) == "20"
+        assert alien_shop._stock_digits("剩余10", box, image) == "10"
+
+
+def test_blueprint_is_affordable_when_the_separator_is_read_as_one():
+    alien_shop._DEFERRED_BY_TASK.clear()
+    arg = argv(task_id=82, param=json.dumps({"name": "构建蓝图", "price": "150"}))
+    arg.image = np.zeros((720, 1280, 3), dtype=np.uint8)
+    arg.image[284:293, 582:584] = 89
+    arg.image[283:294, 589:595] = 220
+    results = [item("剩余11", (544, 278, 55, 19)), item("构建蓝图", (536, 301, 75, 20)),
+               item("0D 150", (537, 340, 70, 26))]
+    with (
+        patch.object(alien_shop, "_ocr", return_value=results),
+        patch.object(alien_shop, "log"),
+        patch.object(alien_shop, "read_tokens", return_value=1561),
+    ):
+        assert alien_shop._find_card(results, "构建蓝图", "150", arg.image)[1] == 1
+        alien_shop.AlienShopBroke().analyze(None, arg)
+        assert not alien_shop.deferred_items(82)
 
 
 def test_duplicate_data_protocol_binds_to_price_10_card():

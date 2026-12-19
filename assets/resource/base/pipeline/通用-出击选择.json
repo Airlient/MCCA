@@ -1,11 +1,13 @@
 {
     "出击任务列表": {
         "next": [
+            "[JumpBack]子任务_关闭调查问卷",
             "出击",
             "出击-重新执行"
         ]
     },
     "出击-重新执行": {
+        "max_hit": 3,
         "recognition": "TemplateMatch",
         "template": "返回主页.png",
         "roi": [
@@ -25,6 +27,7 @@
         "timeout": 30000
     },
     "出击": {
+        "max_hit": 3,
         "recognition": "OCR",
         "expected": "出击",
         "roi": [
@@ -47,6 +50,7 @@
         ]
     },
     "出击-选择": {
+        "max_hit": 3,
         "recognition": "OCR",
         "roi": [
             176,

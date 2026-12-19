@@ -42,6 +42,7 @@
     },
     "子任务_进入首页": {
         "next": [
+            "[JumpBack]子任务_关闭调查问卷",
             "首页标志2",
             "[JumpBack]子任务_点击首页按钮",
             "[JumpBack]子任务_点击返回",
@@ -49,6 +50,7 @@
             "[JumpBack]子任务_点击取消",
             "[JumpBack]子任务_点击确认",
             "[JumpBack]子任务_关闭公告",
+            "[JumpBack]子任务_关闭周年公告",
             "签到",
             "首页标志1",
             "开始游戏",
@@ -121,6 +123,26 @@
         ],
         "action": "Click",
         "post_delay": 5000
+    },
+    "子任务_关闭调查问卷": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [70, 490, 405, 155],
+                "expected": "问卷"
+            },
+            {
+                "recognition": "TemplateMatch",
+                "roi": [1050, 80, 95, 90],
+                "template": "StartUp/CloseAnnouncement.png",
+                "threshold": 0.58
+            }
+        ],
+        "box_index": 1,
+        "action": "Click",
+        "post_delay": 800,
+        "max_hit": 3
     },
     "子任务_关闭公告": {
         "recognition": "TemplateMatch",

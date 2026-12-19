@@ -1479,7 +1479,9 @@
     },
     "基建_他人交付": {
         "post_wait_freezes": {
+            "target": [272, 89, 909, 603],
             "time": 2000,
+            "timeout": 5000,
             "threshold": 0.95
         },
         "next": [
@@ -3341,7 +3343,9 @@
     },
     "基建_自己交付": {
         "post_wait_freezes": {
+            "target": [272, 89, 909, 603],
             "time": 2000,
+            "timeout": 5000,
             "threshold": 0.95
         },
         "next": [

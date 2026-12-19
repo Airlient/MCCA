@@ -1,6 +1,7 @@
 {
     "进入首页": {
         "next": [
+            "[JumpBack]子任务_关闭调查问卷",
             "首页标志2",
             "首页标志1",
             "[JumpBack]子任务_点击首页按钮",
@@ -62,6 +63,7 @@
         ],
         "action": "Click",
         "next": [
+            "[JumpBack]子任务_关闭调查问卷",
             "首页标志1",
             "[JumpBack]子任务_关闭公告",
             "[JumpBack]子任务_关闭周年公告",
@@ -82,6 +84,7 @@
         ],
         "action": "Click",
         "next": [
+            "[JumpBack]子任务_关闭调查问卷",
             "首页标志1",
             "[JumpBack]子任务_点击首页按钮",
             "[JumpBack]子任务_点击返回",
@@ -93,6 +96,7 @@
         ]
     },
     "首页标志1": {
+        "timeout": 12000,
         "recognition": "OCR",
         "expected": [
             "补给站"
@@ -105,15 +109,22 @@
         ],
         "post_delay": 1000,
         "next": [
+            "[JumpBack]子任务_关闭调查问卷",
             "[JumpBack]子任务_点击首页按钮",
             "[JumpBack]子任务_点击返回",
             "[JumpBack]子任务_获得物品",
             "[JumpBack]子任务_点击取消",
             "[JumpBack]子任务_关闭公告",
+            "[JumpBack]子任务_关闭周年公告",
             "签到",
             "首页标志2",
-            "首页标志1"
+            "首页_底栏交叉确认"
         ]
+    },
+    "首页_底栏交叉确认": {
+        "recognition": "And",
+        "all_of": ["NavMainSupplyStation", "NavMainSortie"],
+        "action": "DoNothing"
     },
     "首页标志2": {
         "recognition": "TemplateMatch",

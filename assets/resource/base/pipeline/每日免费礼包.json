@@ -1,6 +1,7 @@
 {
     "Shopping": {
         "next": [
+            "[JumpBack]子任务_关闭调查问卷",
             "DailyGift",
             "Shop",
             "[JumpBack]子任务_关闭公告",
@@ -8,6 +9,7 @@
         ]
     },
     "Shop": {
+        "max_hit": 4,
         "recognition": "OCR",
         "expected": [
             "补给站"
@@ -20,6 +22,7 @@
         ],
         "action": "Click",
         "next": [
+            "[JumpBack]子任务_关闭调查问卷",
             "DailyGift",
             "Shop"
         ]

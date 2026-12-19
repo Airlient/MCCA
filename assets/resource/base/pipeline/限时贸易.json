@@ -8,6 +8,7 @@
         ]
     },
     "Shop1": {
+        "max_hit": 4,
         "recognition": "OCR",
         "expected": [
             "补给站"
@@ -20,6 +21,7 @@
         ],
         "action": "Click",
         "next": [
+            "[JumpBack]子任务_关闭调查问卷",
             "time_limited",
             "Shop1"
         ]
@@ -111,6 +113,7 @@
         "action": "Custom",
         "custom_action": "limited_trade_setup",
         "next": [
+            "[JumpBack]子任务_关闭调查问卷",
             "[JumpBack]子任务_关闭公告",
             "Buyit",
             "LimitedStoreReady",

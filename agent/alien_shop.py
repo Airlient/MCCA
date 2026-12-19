@@ -17,6 +17,7 @@ import re
 import time
 from pathlib import Path
 
+import numpy as np
 from maa.custom_recognition import CustomRecognition
 
 # 1280 基准
@@ -137,7 +138,38 @@ def read_tokens(context, argv, roi=None):
     return None
 
 
-def _find_card(results, name, price):
+def _stock_digits(text, box, image):
+    """1280 基准下，库存标签的灰色竖线容易被 OCR 读成额外的 1。"""
+    digits = _digits(text)
+    if not re.fullmatch(r"剩余1[1-9]\d?", re.sub(r"\s+", "", text)):
+        return digits
+    if not isinstance(image, np.ndarray) or image.ndim != 3:
+        return digits
+    x, y, w, h = map(int, box)
+    if not (48 <= w <= 90 and 15 <= h <= 26 and x >= 0 and y >= 0):
+        return digits
+    # 避开标签上下边缘。只接受「余」字右侧独立、暗于白字的细竖线。
+    crop = image[y + 2:y + h - 2, x:x + w, :3]
+    if crop.shape[:2] != (h - 4, w):
+        return digits
+    gray = crop.min(axis=2)
+    peak = gray.max(axis=0)
+    bars = np.flatnonzero((peak < 135) & ((gray > 60).sum(axis=0) >= 6))
+    bars = bars[(bars >= 33) & (bars <= 46)]
+    if not bars.size or bars[-1] - bars[0] > 2:
+        return digits
+    # 白色数字每位约 10 像素。只有实际字宽比 OCR 少一位时才去掉前导 1。
+    ink = np.flatnonzero(peak[bars[-1] + 1:] >= 140)
+    if not ink.size or not 3 <= ink[0] <= 9:
+        return digits
+    width = int(ink[-1] - ink[0] + 1)
+    if (len(digits) == 2 and 5 <= width <= 9) or (len(digits) == 3 and 14 <= width <= 20):
+        log("库存分隔线复核：%r，数字宽 %d 像素，修正为 %s" % (text, width, digits[1:]))
+        return digits[1:]
+    return digits
+
+
+def _find_card(results, name, price, image=None):
     """找「名字 + 单价」同卡的那一张，返回 (名字框, 剩余, 单价)；找不到返回 None。"""
     names = [r for r in results if name in _text_of(r)]
     if not names:
@@ -187,7 +219,7 @@ def _find_card(results, name, price):
                 up = ny - (ry + rh)
                 if not (REMAIN_GAP[0] <= up <= REMAIN_GAP[1]):
                     continue
-                d = _digits(_text_of(r))
+                d = _stock_digits(_text_of(r), rb, image)
                 if d:
                     remain = int(d)
                     break
@@ -207,7 +239,7 @@ class AlienShopItem(CustomRecognition):
         results = _ocr(context, argv, roi)
         log("alien_shop_item name=%r price=%r：OCR %d 条" % (name, price, len(results)))
 
-        card = _find_card(results, name, price)
+        card = _find_card(results, name, price, argv.image)
         if card is None:
             return None
         box, remain, unit = card
@@ -236,7 +268,7 @@ class AlienShopBroke(CustomRecognition):
             return None
 
         results = _ocr(context, argv, roi)
-        card = _find_card(results, name, price)
+        card = _find_card(results, name, price, argv.image)
         if card is None:
             return None
 

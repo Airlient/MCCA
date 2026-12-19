@@ -16,7 +16,7 @@ prepare_runtime()
 ensure_dependencies()
 
 from maa.agent.agent_server import AgentServer
-from maa.toolkit import Toolkit
+from maa.tasker import Tasker
 
 from my_action import MyCustomAction
 from my_reco import MyRecongition
@@ -103,7 +103,7 @@ print(
 
 
 def main():
-    Toolkit.init_option("./")
+    Tasker.set_log_dir(_root / "debug")
 
     if len(sys.argv) < 2:
         print("Usage: python main.py <socket_id>")
