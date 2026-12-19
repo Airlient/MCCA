@@ -20,6 +20,8 @@ on:
 jobs:
   resource:
     runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,6 +31,31 @@ jobs:
         run: |
             python -m pip install --upgrade pip
             python -m pip install -r agent/requirements.txt -r tools/requirements.txt
+
+      - name: Load schemas from the pinned MaaFramework release
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          import io
+          from pathlib import Path
+          import urllib.request
+          from zipfile import ZipFile
+          from tools.build_windows import RELEASES
+
+          repo, version, filename, checksum = next(r for r in RELEASES if r[0] == "MaaXYZ/MaaFramework")
+          url = f"https://github.com/{repo}/releases/download/{version}/{filename}"
+          with urllib.request.urlopen(url, timeout=90) as response:
+              data = response.read()
+          if hashlib.sha256(data).hexdigest() != checksum:
+              raise ValueError("MaaFramework checksum mismatch")
+          destination = Path("deps/tools")
+          destination.mkdir(parents=True, exist_ok=True)
+          with ZipFile(io.BytesIO(data)) as archive:
+              for name in archive.namelist():
+                  if name.startswith("tools/") and name.endswith(".schema.json"):
+                      (destination / Path(name).name).write_bytes(archive.read(name))
+          PY
 
       - name: Validate JSON Schema
         run: |
