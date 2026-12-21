@@ -3,6 +3,7 @@
 
 from pathlib import Path
 import json
+import re
 import struct
 import sys
 
@@ -140,26 +141,42 @@ def test_creation_particle_count_is_image_located_and_verified_as_three():
     assert calibrate["timeout"] == 10000
     assert calibrate["next"] == [
         "创生微粒_弹窗无票", "创生微粒_确认次数为3", "创生微粒_检测次数为3",
-        "创生微粒_不足3张时已选满", "创生微粒_识别并点击加号",
+        "创生微粒_余票已选满", "创生微粒_识别并点击加号",
     ]
     assert recognition_type(verify) == "OCR"
-    assert recognition_param(verify, "expected") == ["^3$"]
-    assert recognition_param(verify, "only_rec") is True
+    cost = recognition_param(verify, "expected")
+    assert re.fullmatch(cost, "入场券-3") and re.fullmatch(cost, "入场券 － 3")
+    assert not any(re.fullmatch(cost, text) for text in ("3", "入场券-1", "入场券-30"))
     assert recognition_param(detect, "expected") == "^3$"
     assert verify["next"] == detect["next"] == ["开始战斗"]
-    short = data["创生微粒_不足3张时已选满"]
-    assert [recognition_param(node, "expected") for node in short["all_of"]] == [
-        "^[12]$", "^[12]$", "^0$",
-    ]
-    assert short["next"] == ["开始战斗"]
+    full = data["创生微粒_余票已选满"]
+    assert full["next"] == ["开始战斗"]
+    current, after = full["all_of"]
+    assert current["roi"] == [730, 500, 80, 45]
+    assert after["roi"] == [730, 545, 80, 45]
     assert recognition_type(increment) == "And"
-    count_check, plus = increment["all_of"]
-    assert recognition_param(count_check, "expected") == "^[12]$"
+    count_check, remaining, plus = increment["all_of"]
+    assert remaining["roi"] == after["roi"]
+    assert count_check["recognition"] == "Or"
+    stock, price, slider = count_check["any_of"]
+    assert stock["roi"] == current["roi"]
+    assert price["roi"] == verify["roi"] and slider["roi"] == detect["roi"]
+    # The selected count on the slider can be unreadable. Check the ticket readings alone.
+    for tickets in range(1, 4):
+        for selected in range(1, tickets + 1):
+            left = str(tickets - selected)
+            ready = re.fullmatch(current["expected"], str(tickets)) and re.fullmatch(after["expected"], left)
+            add = re.fullmatch(stock["expected"], str(tickets)) and re.fullmatch(remaining["expected"], left)
+            assert bool(ready) == (selected == tickets)
+            assert bool(add) == (selected < tickets)
+            assert bool(re.fullmatch(price["expected"], f"入场券-{selected}")) == (selected < 3)
+    assert not re.fullmatch(current["expected"], "0")
+    assert not re.fullmatch(stock["expected"], "4")
     assert recognition_type(plus) == "TemplateMatch"
     template = recognition_param(plus, "template")
     assert template == "选择次数.png"
     assert (ROOT / "assets" / "resource" / "base" / "image" / template).is_file()
-    assert increment["box_index"] == 1
+    assert increment["box_index"] == 2
     assert increment["max_hit"] == 2
     assert "target" not in action_param(increment)
     assert increment["next"] == ["创生微粒_次数校准为3"]

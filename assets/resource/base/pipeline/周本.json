@@ -1,9 +1,15 @@
 {
     "WeekInstance": {
+        "timeout": 15000,
         "next": [
+            "[JumpBack]子任务_关闭调查问卷",
             "首页_出击",
-            "[JumpBack]子任务_进入首页"
+            "[JumpBack]周本_恢复首页"
         ]
+    },
+    "周本_恢复首页": {
+        "max_hit": 2,
+        "next": "子任务_进入首页"
     },
     "ActivityExploration": {
         "recognition": "OCR",
@@ -719,6 +725,7 @@
         }
     },
     "周本_次数初始化": {
+        "timeout": 15000,
         "recognition": "DirectHit",
         "action": "Custom",
         "custom_action": "weekly_run_count",
@@ -727,8 +734,9 @@
             "target": null
         },
         "next": [
+            "[JumpBack]子任务_关闭调查问卷",
             "首页_出击",
-            "[JumpBack]子任务_进入首页"
+            "[JumpBack]周本_恢复首页"
         ],
         "$__mpe_code": {
             "position": {

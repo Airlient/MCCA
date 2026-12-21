@@ -445,6 +445,7 @@
     },
     "领取奖励": {
         "next": [
+            "[JumpBack]子任务_关闭调查问卷",
             "[JumpBack]子任务_点击取消",
             "[JumpBack]子任务_关闭公告",
             "领取奖励_跳过邮箱",
@@ -510,13 +511,14 @@
         ]
     },
     "无邮件": {
-        "recognition": "TemplateMatch",
-        "template": "StartUp/NoMail.png",
-        "roi": [
-            1025,
-            15,
-            120,
-            50
+        "recognition": "Or",
+        "any_of": [
+            {
+                "recognition": "TemplateMatch",
+                "template": "StartUp/NoMail.png",
+                "roi": [1025, 15, 120, 50]
+            },
+            "首页_底栏交叉确认"
         ],
         "next": [
             "每日任务",
@@ -653,17 +655,15 @@
         ]
     },
     "无每日任务": {
-        "recognition": "TemplateMatch",
-        "template": [
-            "StartUp/NoDailyTask.png",
-            "StartUp/NoDailyTask2.png"
-        ],
-        "threshold": 0.67,
-        "roi": [
-            716,
-            612,
-            30,
-            30
+        "recognition": "Or",
+        "any_of": [
+            {
+                "recognition": "TemplateMatch",
+                "template": ["StartUp/NoDailyTask.png", "StartUp/NoDailyTask2.png"],
+                "threshold": 0.67,
+                "roi": [716, 612, 30, 30]
+            },
+            "首页_底栏交叉确认"
         ],
         "next": [
             "通行证",

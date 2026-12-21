@@ -422,9 +422,8 @@
         "next": ["开始战斗"]
     },
     "每日探索_扫荡后已回首页": {
-        "recognition": "TemplateMatch",
-        "template": "StartUp/chuji.png",
-        "roi": [1094, 539, 176, 175],
+        "recognition": "Or",
+        "any_of": ["首页_出击"],
         "action": "DoNothing"
     },
     "每日探索_按次数扫荡": {

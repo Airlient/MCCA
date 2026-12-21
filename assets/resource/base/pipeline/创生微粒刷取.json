@@ -128,7 +128,7 @@
             "创生微粒_弹窗无票",
             "创生微粒_确认次数为3",
             "创生微粒_检测次数为3",
-            "创生微粒_不足3张时已选满",
+            "创生微粒_余票已选满",
             "创生微粒_识别并点击加号"
         ],
         "$__mpe_code": {
@@ -267,22 +267,9 @@
         }
     },
     "创生微粒_确认次数为3": {
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    325,
-                    501,
-                    140,
-                    33
-                ],
-                "expected": [
-                    "^3$"
-                ],
-                "only_rec": true,
-                "threshold": 0.2
-            }
-        },
+        "recognition": "OCR",
+        "roi": [810, 532, 265, 57],
+        "expected": "^入场券\\s*[-−－]\\s*3$",
         "next": [
             "开始战斗"
         ],
@@ -301,27 +288,23 @@
             "开始战斗"
         ]
     },
-    "创生微粒_不足3张时已选满": {
+    "创生微粒_余票已选满": {
         "recognition": "And",
         "all_of": [
             {
                 "recognition": "OCR",
-                "roi": [319, 490, 154, 58],
-                "expected": "^[12]$"
-            },
-            {
-                "recognition": "OCR",
                 "roi": [730, 500, 80, 45],
-                "expected": "^[12]$"
+                "expected": "^[123]$"
             },
             {
                 "recognition": "OCR",
                 "roi": [730, 545, 80, 45],
+                "replace": [["。", "0"]],
                 "expected": "^0$"
             }
         ],
         "action": "DoNothing",
-        "focus": "创生微粒剩余门票不足3张，已选中全部余票",
+        "focus": "创生微粒已选中全部余票",
         "next": [
             "开始战斗"
         ]
@@ -401,9 +384,17 @@
         "recognition": "And",
         "all_of": [
             {
+                "recognition": "Or",
+                "any_of": [
+                    {"recognition": "OCR", "roi": [730, 500, 80, 45], "expected": "^[23]$"},
+                    {"recognition": "OCR", "roi": [810, 532, 265, 57], "expected": "^入场券\\s*[-−－]\\s*[12]$"},
+                    {"recognition": "OCR", "roi": [319, 490, 154, 58], "expected": "^[12]$"}
+                ]
+            },
+            {
                 "recognition": "OCR",
-                "roi": [319, 490, 154, 58],
-                "expected": "^[12]$"
+                "roi": [730, 545, 80, 45],
+                "expected": "^[1-9][0-9]*$"
             },
             {
                 "recognition": "TemplateMatch",
@@ -411,7 +402,7 @@
                 "template": "选择次数.png"
             }
         ],
-        "box_index": 1,
+        "box_index": 2,
         "max_hit": 2,
         "action": {
             "type": "Click"

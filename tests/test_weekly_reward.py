@@ -12,6 +12,43 @@ def _load(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
+def test_weekly_home_recovery_is_bounded_for_both_entry_points():
+    weekly = _load(WEEKLY)
+    for name in ("WeekInstance", "周本_次数初始化"):
+        entry = weekly[name]
+        assert 0 < entry["timeout"] <= 15000
+        assert entry["next"] == [
+            "[JumpBack]子任务_关闭调查问卷",
+            "首页_出击",
+            "[JumpBack]周本_恢复首页",
+        ]
+    recovery = weekly["周本_恢复首页"]
+    assert 0 < recovery["max_hit"] <= 2
+    assert recovery["next"] == "子任务_进入首页"
+
+
+def test_seasonal_home_fallback_targets_sortie_and_preserves_reward_priority():
+    common = _load(PIPELINE_DIR / "通用.json")
+    anchors = _load(PIPELINE_DIR / "启动游戏.json")["首页_底栏交叉确认"]
+    assert anchors["recognition"] == "And"
+    assert set(anchors["all_of"]) == {"NavMainSupplyStation", "NavMainSortie"}
+    sortie = common["首页_出击"]
+    assert sortie["recognition"] == "Or"
+    assert sortie["any_of"][0]["template"] == "StartUp/chuji.png"
+    assert sortie["any_of"][1] == "首页_底栏交叉确认"
+    for name in ("首页_出击", "活动探索-首页-出击"):
+        assert common[name]["action"] == "Click"
+        x, y, w, h = common[name]["target"]
+        assert 1094 <= x < x + w <= 1270 and 539 <= y < y + h <= 714
+    daily = _load(PIPELINE_DIR / "每日探索-体力药.json")["每日探索_扫荡后已回首页"]
+    assert daily["any_of"] == ["首页_出击"] and daily["action"] == "DoNothing"
+    rewards = _load(PIPELINE_DIR / "领取奖励.json")
+    for parent, active in (("领取奖励", "邮件"), ("无邮件", "每日任务"), ("领取奖励_跳过邮箱", "每日任务")):
+        choices = rewards[parent]["next"]
+        assert choices.index(active) < choices.index("无" + active)
+        assert "首页_底栏交叉确认" in rewards["无" + active]["any_of"]
+
+
 def test_entry_finds_full_title_row_and_can_flip_both_ways():
     weekly = _load(WEEKLY)
     entry = weekly["活动探索"]

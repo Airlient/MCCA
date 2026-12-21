@@ -29,15 +29,17 @@
         ]
     },
     "首页_出击": {
-        "recognition": "TemplateMatch",
-        "template": "StartUp/chuji.png",
-        "roi": [
-            1094,
-            539,
-            176,
-            175
+        "recognition": "Or",
+        "any_of": [
+            {
+                "recognition": "TemplateMatch",
+                "template": "StartUp/chuji.png",
+                "roi": [1094, 539, 176, 175]
+            },
+            "首页_底栏交叉确认"
         ],
         "action": "Click",
+        "target": [1155, 612, 50, 26],
         "next_doc": "Set in code."
     },
     "子任务_进入首页": {
@@ -217,15 +219,10 @@
         "focus": "结束任务"
     },
     "活动探索-首页-出击": {
-        "recognition": "TemplateMatch",
-        "template": "StartUp/chuji.png",
-        "roi": [
-            1085,
-            557,
-            194,
-            152
-        ],
+        "recognition": "Or",
+        "any_of": ["首页_出击"],
         "action": "Click",
+        "target": [1155, 612, 50, 26],
         "post_wait_freezes": 200,
         "next": "进入活动探索界面"
     },
