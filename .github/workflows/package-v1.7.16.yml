@@ -1,0 +1,120 @@
+name: Package MCCA v1.7.16
+
+on:
+  push:
+    branches: [package-v1.7.16]
+    paths: [.github/workflows/package-v1.7.16.yml]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PYTHONIOENCODING: utf-8
+      MCCA_SOURCE: d50446fb8c6f932023b822b2ff13b4aac060f808
+      MCCA_TAG: v1.7.16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d50446fb8c6f932023b822b2ff13b4aac060f808
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build Windows package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python tests/test_update_metadata.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $name = "MCCA-win-x86_64-$env:MCCA_TAG"
+          $out = Join-Path $env:RUNNER_TEMP $name
+          $constraints = Join-Path $env:RUNNER_TEMP "mcca-package-constraints.txt"
+          @('numpy==2.5.5', 'pip==26.3.1', 'maaagentbinary==1.0.1', 'strenum==0.5.0') | Set-Content -LiteralPath $constraints
+          $env:PIP_CONSTRAINT = $constraints
+          python -u tools/build_windows.py --output $out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "MCCA_PACKAGE=$out.zip" >> $env:GITHUB_ENV
+      - name: Verify packaged project and archive
+        shell: python
+        run: |
+          import hashlib, json, os, pathlib, subprocess, zipfile
+          tag = os.environ["MCCA_TAG"]
+          path = pathlib.Path(os.environ["MCCA_PACKAGE"])
+          repo = os.environ["GITHUB_REPOSITORY"]
+          assert repo == "Airlient/MCCA"
+          assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == os.environ["MCCA_SOURCE"]
+          assert path.name == f"MCCA-win-x86_64-{tag}.zip"
+          with zipfile.ZipFile(path) as archive:
+              assert archive.testzip() is None
+              assert archive.namelist().count("interface.json") == 1
+              raw = archive.read("interface.json")
+              interface = json.loads(raw)
+              manifest = json.loads(archive.read("BUILD-MANIFEST.json"))
+              assert interface["version"] == manifest["version"] == tag
+              assert interface["github"] == "https://github.com/Airlient/MCCA"
+              assert interface["mirrorchyan_rid"] == "MCCA"
+              assert len(interface["task"]) == 17 and len(interface["preset"][0]["task"]) == 10
+              assert hashlib.sha256(raw).hexdigest() == manifest["interface_sha256"]
+              for item in ("MFAAvalonia.exe", "python/python.exe", "agent/main.py", "MaaFramework.dll"):
+                  assert archive.getinfo(item).file_size > 0
+              print("Verified ZIP", tag, interface["github"], "RID", interface["mirrorchyan_rid"], "tasks", len(interface["task"]), "preset", len(interface["preset"][0]["task"]), "interface_sha256", manifest["interface_sha256"])
+          digest = hashlib.sha256(path.read_bytes()).hexdigest()
+          print("MCCA_ASSET", path.stat().st_size, digest)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              print(f"MCCA_SHA={digest}", file=env)
+      - name: Publish the verified Windows release
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import json, os, pathlib, subprocess, time
+          repo = os.environ["GITHUB_REPOSITORY"]
+          sha = os.environ["MCCA_SOURCE"]
+          tag = os.environ["MCCA_TAG"]
+          path = pathlib.Path(os.environ["MCCA_PACKAGE"])
+          def api(endpoint, data=None):
+              cmd = ["gh", "api", f"repos/{repo}/{endpoint}"]
+              if data is not None:
+                  cmd += ["--method", "PATCH", "--input", "-"]
+              body = None if data is None else json.dumps(data).encode()
+              return json.loads(subprocess.check_output(cmd, input=body))
+          for _ in range(60):
+              check = api("actions/runs/50961542153")
+              assert check["head_sha"] == sha and check["name"] == "check"
+              if check["status"] == "completed":
+                  break
+              time.sleep(5)
+          assert check["conclusion"] == "success", "Main branch checks did not pass"
+          assert api("branches/main")["commit"]["sha"] == sha
+          assert not api("git/matching-refs/tags/" + tag)
+          assert all(r["tag_name"] != tag for r in api("releases?per_page=100"))
+          notes = pathlib.Path(os.environ["RUNNER_TEMP"]) / "mcca-release-notes.md"
+          notes.write_text("""## 修复 AUTO-MAS 检查更新时误报「已是最新」
+
+          - 在项目配置中补上 GitHub 仓库地址。使用 GitHub 更新源时，AUTO-MAS 可以直接检查本仓库的正式版。
+          - 从旧版项目接口迁移时保留 GitHub 地址，并增加回归测试。
+          - 保留原有的 MCCA 项目标识、17 项任务和「日常」的 10 项预设。游戏任务逻辑不变。
+
+          ## 已有托管如何升级
+
+          在「项目更新」里选择 GitHub 和稳定版。如果 GitHub 一栏已显示 Airlient/MCCA，直接检查更新即可。
+
+          如果 GitHub 一栏显示「未声明」，旧副本可能无法自动发现本次修复。请下载下方 Windows x64 压缩包，解压到新目录。保留原托管，等任务空闲后在 AUTO-MAS 新建 MFW 脚本，选择「新建一个别的项目」并导入解压后的完整目录。使用相同的稳定版通道，关闭「跟随来源目录」。回到原托管确认当前版本已切换到 v1.7.16，并选择 GitHub 更新源。
+
+          独立使用时请先退出旧程序，保留个人配置。Windows x64 包沿用 MFAAvalonia v2.16.4 与 MaaFramework v5.14.3，内含 Python 环境。""", encoding="utf-8")
+          subprocess.run(["gh", "release", "create", tag, str(path), "--repo", repo, "--draft", "--target", sha, "--title", f"MCCA {tag}", "--notes-file", str(notes)], check=True)
+          draft, = [r for r in api("releases?per_page=100") if r["tag_name"] == tag]
+          assert draft["draft"] and not draft["prerelease"] and draft["target_commitish"] == sha
+          asset, = draft["assets"]
+          assert asset["name"] == path.name and asset["state"] == "uploaded"
+          assert asset["size"] == path.stat().st_size and asset["digest"] == "sha256:" + os.environ["MCCA_SHA"]
+          print("Verified uploaded ZIP", asset["name"], asset["size"], asset["digest"])
+          release = api("releases/" + str(draft["id"]), {"draft": False, "prerelease": False, "make_latest": "true"})
+          assert release["tag_name"] == tag and not release["draft"]
+          print(release["html_url"])
