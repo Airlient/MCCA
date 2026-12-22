@@ -1,5 +1,6 @@
 {
     "name": "MCCA",
+    "github": "https://github.com/Airlient/MCCA",
     "mirrorchyan_rid": "MCCA",
     "mirrorchyan_multiplatform": true,
     "controller": [

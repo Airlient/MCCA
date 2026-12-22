@@ -372,8 +372,11 @@ def merge_interface(framework: Path) -> dict[str, list[str]]:
 def normalize_interface(interface: dict) -> None:
     """Upgrade legacy interface fields to the current unambiguous schema."""
     interface["interface_version"] = 2
-    # V1-only root fields. Repository links remain in package.json/README.
-    interface.pop("url", None)
+    # PI v2 clients look up releases using the top-level github field.
+    old_url = interface.pop("url", None)
+    if not interface.get("github") and isinstance(old_url, str):
+        if old_url.strip().startswith("https://github.com/"):
+            interface["github"] = old_url.strip()
     interface.pop("recognizer", None)
     interface.pop("action", None)
 
