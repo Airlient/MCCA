@@ -226,6 +226,7 @@ def test_locking_override_keeps_stamina_and_bonus_branches():
     switch = interface["option"]["每日探索_按方案锁定芯片"]
     yes_case = next(case for case in switch["cases"] if case["name"] == "Yes")
     next_nodes = yes_case["pipeline_override"]["开始战斗"]["next"]
+    assert next_nodes[0] == "[JumpBack]扫荡_奖励转邮件确认"
     assert "使用燃料界面" in next_nodes
     assert "开启加成" in next_nodes
     assert next_nodes.index("使用燃料界面") < next_nodes.index("每日探索_芯片双倍记录")
@@ -284,7 +285,7 @@ def test_daily_pipeline_contains_atomic_reward_loop_and_mpe_layout():
     assert "每日探索_芯片结算确认" in retry_next
     assert "扫荡成功" not in retry_next
     assert pipeline["每日探索_芯片双倍记录"]["next"] == [
-        "每日探索_芯片仓库上限确认", "每日探索_芯片结算确认"
+        "[JumpBack]扫荡_奖励转邮件确认", "每日探索_芯片仓库上限确认", "每日探索_芯片结算确认"
     ]
     assert pipeline["DailyChipLockActionBadge"]["threshold"] == 0.5
 

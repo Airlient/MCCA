@@ -836,8 +836,8 @@ def test_stamina_mode_option_is_reachable_in_the_ui():
         "每日探索_扫荡弹窗已打开": {"next": ["每日探索_自动选最大次数"]},
         "使用燃料界面": {"enabled": True, "next": ["通用-返回主页"]},
         "扫荡结束": {"next": ["通用-返回主页"]},
-        "扫荡成功": {"next": ["每日探索_扫荡后已回首页", "[JumpBack]扫荡升级", "扫荡成功-检查", "扫荡结束"]},
-        "扫荡成功-检查": {"next": ["每日探索_扫荡后已回首页", "扫荡结束"]},
+        "扫荡成功": {"next": ["[JumpBack]扫荡_奖励转邮件确认", "每日探索_扫荡后已回首页", "[JumpBack]扫荡升级", "扫荡成功-检查", "扫荡结束"]},
+        "扫荡成功-检查": {"next": ["扫荡_转邮件后重查结算", "每日探索_扫荡后已回首页", "扫荡结束"]},
     }
     auto = merged["每日探索_自动选最大次数"]
     assert auto["custom_action_param"] == {"operation": "set_sweep_maximum"}
@@ -859,9 +859,35 @@ def test_sweep_result_does_not_click_the_sweep_button_or_loop():
         assert re.search(node["expected"], "扫荡成功")
         assert not re.search(node["expected"], "扫荡")
         assert not re.search(node["expected"], "扫荡次数")
-    assert followup["next"] == ["扫荡结束"]
+    assert followup["next"] == ["扫荡_转邮件后重查结算", "扫荡结束"]
     assert re.search(stage["expected"], "扫荡")
     assert not re.search(stage["expected"], "扫荡成功")
+
+
+def test_mail_overflow_preempts_visible_settlement_and_only_confirms_mail():
+    sweep = _load_pipeline("通用-扫荡.json")
+    daily = _load_pipeline("每日探索.json")
+    name = "扫荡_奖励转邮件确认"
+    popup = sweep[name]
+    assert popup["recognition"] == "And" and popup["box_index"] == 1
+    assert popup["action"] == "Click" and 0 < popup["max_hit"] <= 3
+    body, button = popup["all_of"]
+    message = "获得奖励中，部分物品已达上限，将通过邮件发送到您的邮箱，请查收。"
+    assert any(re.search(expr, message) for expr in body["expected"])
+    for text in ("购买", "当前使用货币不足，是否前往获取", "芯片仓库已达上限", "开启多倍掉落", "扫荡成功"):
+        assert not any(re.search(expr, text) for expr in body["expected"])
+    assert re.fullmatch(button["expected"], "确定")
+    assert not re.search(button["expected"], "不确定")
+    x, y, w, h = button["roi"]
+    assert x <= 640 < x + w and y <= 448 < y + h
+    for node in ("开始战斗", "开启加成", "开启加成-弹窗", "自选-次数1", "扫荡成功"):
+        assert sweep[node]["next"][0] == "[JumpBack]" + name
+    for node in ("每日探索_芯片双倍记录", "每日探索_芯片仓满重试成功"):
+        assert daily[node]["next"][0] == "[JumpBack]" + name
+    retry = sweep["扫荡_转邮件后重查结算"]
+    assert retry["any_of"] == [name] and retry["max_hit"] == 1
+    assert "扫荡成功-检查" in retry["next"] and "扫荡结束" in retry["next"]
+    assert not {"扫荡", "开始战斗"}.intersection(retry["next"])
 
 
 if __name__ == "__main__":
