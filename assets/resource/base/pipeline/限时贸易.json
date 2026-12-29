@@ -53,6 +53,7 @@
         },
         "action": "Click",
         "post_delay": 1000,
+        "timeout": 8000,
         "next": "Buyit"
     },
     "Buyit": {
@@ -68,16 +69,35 @@
         ],
         "action": "Click",
         "post_delay": 1000,
+        "max_hit": 1,
         "timeout": 8000,
         "next": [
+            "[JumpBack]通用_奖励转邮件确认",
             "限时贸易_芯片箱奖励处理",
-            "[JumpBack]子任务_获得物品",
-            "Buyit",
+            "[JumpBack]限时贸易_收起获得物品",
+            "限时贸易_确认回到商店"
+        ]
+    },
+    "限时贸易_收起获得物品": {
+        "recognition": "Or",
+        "any_of": ["子任务_获得物品"],
+        "action": "Click",
+        "post_delay": 1000,
+        "max_hit": 2
+    },
+    "限时贸易_交易弹窗": {
+        "recognition": "Or",
+        "any_of": ["Buyit", "通用_奖励转邮件确认", "子任务_获得物品"]
+    },
+    "限时贸易_确认回到商店": {
+        "recognition": "Custom",
+        "custom_recognition": "limited_trade_state",
+        "custom_recognition_param": {
+            "expected": "store_ready"
+        },
+        "next": [
             "限时贸易_购买弹窗恢复后扫描",
             "限时贸易_购买分派"
-        ],
-        "on_error": [
-            "限时贸易_购买超时后分派"
         ]
     },
     "限时贸易_翻页": {
@@ -115,12 +135,25 @@
         "next": [
             "[JumpBack]子任务_关闭调查问卷",
             "[JumpBack]子任务_关闭公告",
-            "Buyit",
+            "[JumpBack]通用_奖励转邮件确认",
+            "[JumpBack]限时贸易_收起获得物品",
+            "限时贸易_退出遗留购买窗",
             "LimitedStoreReady",
             "time_limited",
             "Shop1",
             "[JumpBack]子任务_进入首页"
         ]
+    },
+    "限时贸易_退出遗留购买窗": {
+        "recognition": "Or",
+        "any_of": ["Buyit"],
+        "action": "ClickKey",
+        "key": 4,
+        "post_delay": 750,
+        "timeout": 8000,
+        "max_hit": 1,
+        "focus": "退出上次遗留的购买窗口，重新检查星币和商品",
+        "next": "限时贸易_确认回到商店"
     },
     "LimitedStoreReady": {
         "recognition": "OCR",
@@ -134,10 +167,8 @@
             100
         ],
         "action": "DoNothing",
-        "next": [
-            "限时贸易_读取星币",
-            "限时贸易所购买_完成"
-        ],
+        "timeout": 8000,
+        "next": "限时贸易_确认回到商店",
         "$__mpe_code": {
             "position": {
                 "x": 320,
@@ -208,12 +239,7 @@
         "custom_recognition_param": {
             "expected": "need_scan"
         },
-        "action": "Custom",
-        "custom_action": "limited_trade_setup",
-        "custom_action_param": {
-            "operation": "scan_pages"
-        },
-        "next": "限时贸易_购买分派"
+        "next": "限时贸易_读取星币"
     },
     "限时贸易_购买分派": {
         "next": [
@@ -236,11 +262,6 @@
         },
         "next": "限时贸易_购买分派"
     },
-    "限时贸易_购买超时后分派": {
-        "recognition": "DirectHit",
-        "action": "DoNothing",
-        "next": "限时贸易_购买分派"
-    },
     "限时贸易_芯片箱奖励处理": {
         "recognition": "Custom",
         "custom_recognition": "limited_trade_state",
@@ -252,7 +273,12 @@
         "custom_action_param": {
             "operation": "process_chip_reward"
         },
-        "next": "限时贸易_购买分派"
+        "timeout": 8000,
+        "next": [
+            "[JumpBack]通用_奖励转邮件确认",
+            "[JumpBack]限时贸易_收起获得物品",
+            "限时贸易_确认回到商店"
+        ]
     },
     "限时贸易所购买_完成": {
         "recognition": "Custom",

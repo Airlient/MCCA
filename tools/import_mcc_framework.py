@@ -32,8 +32,9 @@ ENHANCED_TASKS = {
 # Explicitly selected upstream fixes for nodes that already exist in MCCA.
 # Whole-file replacement is intentionally avoided so MCCA-only flows survive.
 PIPELINE_NODE_OVERRIDES = {
-    "通用-扫荡.json": {"扫荡", "扫荡次数选择", "开始战斗"},
-    "限时贸易.json": {"time_limited", "Buy_something", "Buyit"},
+    # Keep MCCA's mail handling and single-submit purchase flow on re-import.
+    "通用-扫荡.json": {"扫荡", "扫荡次数选择"},
+    "限时贸易.json": {"time_limited"},
     "关闭游戏.json": {"关闭游戏"},
 }
 
@@ -134,7 +135,7 @@ def apply_mcca_pipeline_compatibility(framework: Path) -> None:
         },
         "pre_wait_freezes": {"time": 1000, "threshold": 0.95},
         "action": {"type": "Click"},
-        "next": ["每日探索_芯片仓库上限确认", "扫荡成功"],
+        "next": ["[JumpBack]通用_奖励转邮件确认", "每日探索_芯片仓库上限确认", "扫荡成功"],
     }
     write_json(sweep_path, sweep)
 

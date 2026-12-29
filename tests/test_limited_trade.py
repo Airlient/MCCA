@@ -6,6 +6,7 @@ import json
 import sys
 import tempfile
 from types import SimpleNamespace
+from unittest.mock import Mock, call, patch
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -377,7 +378,7 @@ def test_pipeline_delegates_item_location_to_original_fullscreen_ocr():
     assert pipeline["限时贸易所购买_星币不足完成"]["custom_recognition_param"] == {
         "expected": "coin_below_floor"
     }
-    assert pipeline["LimitedStoreReady"]["next"][0] == "限时贸易_读取星币"
+    assert pipeline["LimitedStoreReady"]["next"] == "限时贸易_确认回到商店"
     assert pipeline["time_limited"]["next"] == ["LimitedStoreReady", "time_limited"]
     assert pipeline["time_limited"]["max_hit"] == 4
     ocr = pipeline["LimitedTradeProductOCR"]
@@ -387,18 +388,85 @@ def test_pipeline_delegates_item_location_to_original_fullscreen_ocr():
     assert purchase["recognition"] == "Custom"
     assert purchase["custom_recognition"] == "limited_trade_state"
     assert purchase["action"] == "Click"
-    buy_next = pipeline["Buyit"]["next"]
-    assert buy_next[0] == "限时贸易_芯片箱奖励处理"
     reward = pipeline["限时贸易_芯片箱奖励处理"]
     assert reward["custom_recognition_param"] == {"expected": "chip_reward"}
     assert reward["custom_action_param"] == {"operation": "process_chip_reward"}
-    assert "限时贸易_购买弹窗恢复后扫描" in buy_next
-    assert "限时贸易_扫描两页商品" not in buy_next
     dispatch = pipeline["限时贸易_购买分派"]["next"]
     assert dispatch.index("限时贸易所购买_无可购完成") < dispatch.index("限时贸易所购买_完成")
     no_items = pipeline["限时贸易所购买_无可购完成"]
     assert no_items["custom_recognition_param"] == {"expected": "no_items"}
     assert no_items["focus"] == "当前无符合要求物品，未执行购买操作"
+
+
+def test_submit_once_then_wait_for_unobstructed_store():
+    path = ROOT / "assets" / "resource" / "base" / "pipeline" / "限时贸易.json"
+    nodes = json.loads(path.read_text(encoding="utf-8-sig"))
+    mail = "[JumpBack]通用_奖励转邮件确认"
+    reward = "[JumpBack]限时贸易_收起获得物品"
+    ready = "限时贸易_确认回到商店"
+    chip = "限时贸易_芯片箱奖励处理"
+    # 只有当前购买计划选中的商品才能进入提交节点；超时也不能重走购买分派。
+    assert [key for key, node in nodes.items() if "Buyit" in node.get("next", [])] == ["Buy_something"]
+    assert nodes["Buyit"]["max_hit"] == 1
+    assert nodes["Buyit"]["next"] == [mail, chip, reward, ready]
+    assert nodes[chip]["next"] == [mail, reward, ready]
+    for name in ("Buy_something", "Buyit", chip):
+        assert 0 < nodes[name]["timeout"] <= 8000
+        assert not nodes[name].get("on_error")
+    close = nodes["限时贸易_收起获得物品"]
+    assert close["any_of"] == ["子任务_获得物品"] and 0 < close["max_hit"] <= 2
+    assert nodes["限时贸易_交易弹窗"]["any_of"] == ["Buyit", mail.removeprefix("[JumpBack]"), "子任务_获得物品"]
+    assert nodes[ready]["custom_recognition_param"] == {"expected": "store_ready"}
+    assert nodes[ready]["next"] == ["限时贸易_购买弹窗恢复后扫描", "限时贸易_购买分派"]
+
+    entry = nodes["限时贸易所购买"]["next"]
+    assert entry.index(mail) < entry.index("限时贸易_退出遗留购买窗") < entry.index("LimitedStoreReady")
+    cancel = nodes["限时贸易_退出遗留购买窗"]
+    assert cancel["action"] == "ClickKey" and cancel["key"] == 4
+    assert cancel["next"] == ready and cancel["max_hit"] == 1
+    assert nodes["限时贸易_购买弹窗恢复后扫描"]["next"] == "限时贸易_读取星币"
+
+
+def test_store_title_behind_a_popup_does_not_advance_the_plan():
+    recognition = LimitedTradeRecognition()
+    image = object()
+    argv = SimpleNamespace(custom_recognition_param='{"expected":"store_ready"}', image=image)
+    visible, missing = SimpleNamespace(hit=True), SimpleNamespace(hit=False)
+    for store, popup, ready in [
+        (visible, visible, False), (visible, None, False), (visible, missing, True),
+        (missing, missing, False), (None, missing, False),
+    ]:
+        context = Mock()
+        context.run_recognition.side_effect = [store, popup]
+        assert (recognition.analyze(context, argv) is not None) == ready
+        calls = [call("LimitedStoreReady", image)]
+        if store is visible:
+            calls.append(call("限时贸易_交易弹窗", image))
+        assert context.run_recognition.call_args_list == calls
+
+
+def test_purchase_and_popup_limits_reset_only_on_a_new_item():
+    recognition = LimitedTradeRecognition()
+    context = Mock()
+    argv = SimpleNamespace(custom_recognition_param='{"expected":"item"}', image=None)
+    names = list(MATERIAL_ITEMS[:5])
+    session = {"stage": "first", "pending": names.copy(), "attempted": []}
+    with patch.dict(_SESSION, session, clear=True), patch.object(LimitedTradeEngine, "recognize") as ocr:
+        ocr.return_value = None
+        assert recognition.analyze(context, argv) is None
+        context.clear_hit_count.assert_not_called()
+        for name in names:
+            item = SimpleNamespace(text=name, box=(100, 250, 90, 35))
+            ocr.return_value = SimpleNamespace(hit=True, best_result=item, all_results=[item])
+            assert recognition.analyze(context, argv) is not None
+            assert name not in _SESSION["pending"]
+            assert context.clear_hit_count.call_args_list == [
+                call("Buyit"), call("通用_奖励转邮件确认"), call("限时贸易_收起获得物品")
+            ]
+            context.clear_hit_count.reset_mock()
+        assert _SESSION["attempted"] == names
+        assert recognition.analyze(context, argv) is None
+        context.clear_hit_count.assert_not_called()
 
 
 def test_coin_floor_comparison_is_strictly_less_than():

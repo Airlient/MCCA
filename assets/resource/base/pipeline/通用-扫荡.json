@@ -303,7 +303,7 @@
         },
         "focus": "true",
         "next": [
-            "[JumpBack]扫荡_奖励转邮件确认",
+            "[JumpBack]通用_奖励转邮件确认",
             "每日探索_芯片仓满重试成功",
             "每日探索_芯片仓库上限确认",
             "使用燃料界面",
@@ -340,7 +340,7 @@
             "type": "Click"
         },
         "next": [
-            "[JumpBack]扫荡_奖励转邮件确认",
+            "[JumpBack]通用_奖励转邮件确认",
             "每日探索_芯片仓库上限确认",
             "扫荡成功"
         ]
@@ -369,33 +369,13 @@
         ],
         "post_delay": 2000,
         "next": [
-            "[JumpBack]扫荡_奖励转邮件确认",
+            "[JumpBack]通用_奖励转邮件确认",
             "扫荡成功"
         ]
     },
-    "扫荡_奖励转邮件确认": {
-        "recognition": "And",
-        "all_of": [
-            {
-                "recognition": "OCR",
-                "roi": [285, 269, 710, 116],
-                "expected": ["物品已达上限.*邮件", "通过邮件发送到.*邮箱"]
-            },
-            {
-                "recognition": "OCR",
-                "roi": [552, 411, 177, 76],
-                "expected": "^确\\s*定$"
-            }
-        ],
-        "box_index": 1,
-        "action": "Click",
-        "post_delay": 750,
-        "max_hit": 3,
-        "focus": "部分扫荡奖励已转至邮箱，继续结算"
-    },
     "扫荡_转邮件后重查结算": {
         "recognition": "Or",
-        "any_of": ["扫荡_奖励转邮件确认"],
+        "any_of": ["通用_奖励转邮件确认"],
         "action": "Click",
         "post_delay": 750,
         "max_hit": 1,
@@ -416,7 +396,7 @@
         },
         "action": "Click",
         "next": [
-            "[JumpBack]扫荡_奖励转邮件确认",
+            "[JumpBack]通用_奖励转邮件确认",
             "[JumpBack]扫荡升级",
             "扫荡成功-检查",
             "扫荡结束"
@@ -525,7 +505,7 @@
             "type": "Click"
         },
         "next": [
-            "[JumpBack]扫荡_奖励转邮件确认",
+            "[JumpBack]通用_奖励转邮件确认",
             "开启加成",
             "扫荡成功"
         ],

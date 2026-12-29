@@ -320,6 +320,11 @@ class AlienShopCancelPurchase(CustomAction):
             _defer_item(argv, item)
             log("购买未确认，暂缓至下次运行：%s" % item)
 
+        # 超时没有识别框，不能按返回键，也不能点击当前画面。
+        param = json.loads(argv.custom_action_param or "{}") or {}
+        if param.get("dismiss") is False:
+            return True
+
         controller = context.tasker.controller
         x, y, w, h = argv.box
         if w > 0 and h > 0:
@@ -330,7 +335,7 @@ class AlienShopCancelPurchase(CustomAction):
 
 
 class AlienShopConfirmPurchase(CustomAction):
-    """仅在识别到「获得物品」后落周标记，并关闭奖励弹窗。"""
+    """只在点击购买后识别到「获得物品」或转邮件通知时确认本单。"""
 
     def run(self, context, argv) -> bool:
         task_id = _task_id(argv)
@@ -339,16 +344,26 @@ class AlienShopConfirmPurchase(CustomAction):
         if item not in ALL_ITEMS:
             log("识别到购买成功弹窗，但当前任务没有待确认商品；交给通用弹窗处理")
             return False
-        marked = mark_item(item)
-        try:
-            x, y, w, h = argv.box
-            context.tasker.controller.post_click(int(x + w / 2), int(y + h / 2)).wait()
-        except Exception as exc:
-            log("购买成功后关闭获得物品弹窗失败：%s" % exc)
+        x, y, w, h = argv.box
+        if w <= 0 or h <= 0:
+            return False
+        # 两种结算提示可能叠加。第一层已证明发货，即使关窗失败也不能重买。
+        source = "奖励转邮件" if argv.node_name == "异星灰域_购买转邮件确认" else "获得物品"
+        if not mark_item(item):
             return False
         _PENDING_PURCHASES.pop(task_id, None)
-        log("购买成功已确认：%s" % item)
-        return marked
+        log("购买成功已确认：%s（%s）" % (item, source))
+        # max_hit 按任务累计，每件商品独立限制残留弹窗的点击次数。
+        context.clear_hit_count("异星灰域_关闭结算弹窗")
+        try:
+            job = context.tasker.controller.post_click(int(x + w / 2), int(y + h / 2))
+            if not job.wait().succeeded:
+                log("购买成功后关闭%s弹窗失败" % source)
+                return False
+        except Exception as exc:
+            log("购买成功后关闭%s弹窗失败：%s" % (source, exc))
+            return False
+        return True
 
 
 class AlienShopReset(CustomAction):

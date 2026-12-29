@@ -812,6 +812,9 @@ class LimitedTradeRecognition(CustomRecognition):
                 if product_is_sold_out(box, sold_out_ocr_boxes(detail.all_results or [])):
                     log.info("限时贸易所跳过已售罄商品：%s", name)
                     return None
+                # max_hit 按任务累计。只在选中新商品时重置，结算重查不能再提交购买。
+                for node in ("Buyit", "通用_奖励转邮件确认", "限时贸易_收起获得物品"):
+                    context.clear_hit_count(node)
                 _SESSION["attempted"].append(name)
                 _SESSION["current_item"] = name
                 log.info("限时贸易所准备购买：%s（页面=%s）", name, stage)
@@ -824,6 +827,16 @@ class LimitedTradeRecognition(CustomRecognition):
                 )
                 _SESSION["pending"] = []
             return None
+
+        if expected == "store_ready":
+            # 弹窗后面也能看见商店标题。用同一帧复核，包括已达点击上限的弹窗。
+            store = context.run_recognition("LimitedStoreReady", argv.image)
+            if not store or not store.hit:
+                return None
+            dialog = context.run_recognition("限时贸易_交易弹窗", argv.image)
+            if dialog is None or dialog.hit:
+                return None
+            return _hit({"stage": stage})
 
         if expected == "chip_reward":
             item_name = str(_SESSION.get("current_item") or "")

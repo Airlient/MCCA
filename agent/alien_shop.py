@@ -370,8 +370,12 @@ class AlienShopRowState(CustomRecognition):
         if not hit:
             return None
         if expect == "buyable":
-            # 这里只记录候选商品；真正写入本周完成标记必须等「获得物品」弹窗命中。
-            from alien_shop_marker import remember_pending_purchase
+            # 部分商品已结算时，重跑仍可能看到旧的价格行，不能重复下单。
+            from alien_shop_marker import current_week, load_marker, remember_pending_purchase
+            marker = load_marker()
+            if marker.get("week") == current_week() and name in (marker.get("done") or []):
+                log("  [row_state] %s：本周已确认，跳过购买" % name)
+                return None
             remember_pending_purchase(_task_id(argv), name)
         return CustomRecognition.AnalyzeResult(
             box=box or (0, 0, 0, 0),

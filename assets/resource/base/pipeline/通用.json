@@ -85,6 +85,33 @@
         ],
         "action": "Click"
     },
+    "通用_奖励转邮件确认": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [285, 269, 710, 116],
+                "expected": ["物品已达上限.*邮件", "通过邮件发送到.*邮箱"]
+            },
+            {
+                "recognition": "OCR",
+                "roi": [552, 411, 177, 76],
+                "expected": "^确\\s*定$"
+            }
+        ],
+        "box_index": 1,
+        "action": "Click",
+        "post_delay": 750,
+        "max_hit": 3,
+        "focus": "部分物品已转至邮箱",
+        "timeout": 3000,
+        "next": ["通用_奖励转邮件确认", "通用_转邮件弹窗已消失"]
+    },
+    "通用_转邮件弹窗已消失": {
+        "recognition": "Or",
+        "any_of": ["通用_奖励转邮件确认"],
+        "inverse": true
+    },
     "子任务_获得物品": {
         "recognition": "OCR",
         "expected": [

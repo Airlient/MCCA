@@ -836,7 +836,7 @@ def test_stamina_mode_option_is_reachable_in_the_ui():
         "每日探索_扫荡弹窗已打开": {"next": ["每日探索_自动选最大次数"]},
         "使用燃料界面": {"enabled": True, "next": ["通用-返回主页"]},
         "扫荡结束": {"next": ["通用-返回主页"]},
-        "扫荡成功": {"next": ["[JumpBack]扫荡_奖励转邮件确认", "每日探索_扫荡后已回首页", "[JumpBack]扫荡升级", "扫荡成功-检查", "扫荡结束"]},
+        "扫荡成功": {"next": ["[JumpBack]通用_奖励转邮件确认", "每日探索_扫荡后已回首页", "[JumpBack]扫荡升级", "扫荡成功-检查", "扫荡结束"]},
         "扫荡成功-检查": {"next": ["扫荡_转邮件后重查结算", "每日探索_扫荡后已回首页", "扫荡结束"]},
     }
     auto = merged["每日探索_自动选最大次数"]
@@ -867,11 +867,17 @@ def test_sweep_result_does_not_click_the_sweep_button_or_loop():
 def test_mail_overflow_preempts_visible_settlement_and_only_confirms_mail():
     sweep = _load_pipeline("通用-扫荡.json")
     daily = _load_pipeline("每日探索.json")
-    name = "扫荡_奖励转邮件确认"
-    popup = sweep[name]
+    name = "通用_奖励转邮件确认"
+    common = _load_pipeline("通用.json")
+    popup = common[name]
+    assert popup["next"] == [name, "通用_转邮件弹窗已消失"]
+    gone = common["通用_转邮件弹窗已消失"]
+    assert gone["inverse"] and gone["any_of"] == [name] and not gone.get("next")
+    assert 0 < popup["timeout"] <= 3000
     assert popup["recognition"] == "And" and popup["box_index"] == 1
     assert popup["action"] == "Click" and 0 < popup["max_hit"] <= 3
     body, button = popup["all_of"]
+    assert body["recognition"] == button["recognition"] == "OCR"
     message = "获得奖励中，部分物品已达上限，将通过邮件发送到您的邮箱，请查收。"
     assert any(re.search(expr, message) for expr in body["expected"])
     for text in ("购买", "当前使用货币不足，是否前往获取", "芯片仓库已达上限", "开启多倍掉落", "扫荡成功"):
@@ -884,6 +890,9 @@ def test_mail_overflow_preempts_visible_settlement_and_only_confirms_mail():
         assert sweep[node]["next"][0] == "[JumpBack]" + name
     for node in ("每日探索_芯片双倍记录", "每日探索_芯片仓满重试成功"):
         assert daily[node]["next"][0] == "[JumpBack]" + name
+    interface = json.loads((ROOT / "assets" / "interface.json").read_text(encoding="utf-8-sig"))
+    manual = next(c for c in interface["option"]["手动次数"]["cases"] if c["name"] == "1次")
+    assert manual["pipeline_override"]["自选-次数1"]["next"][0] == "[JumpBack]" + name
     retry = sweep["扫荡_转邮件后重查结算"]
     assert retry["any_of"] == [name] and retry["max_hit"] == 1
     assert "扫荡成功-检查" in retry["next"] and "扫荡结束" in retry["next"]

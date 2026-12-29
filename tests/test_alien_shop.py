@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import sys
 
 import numpy as np
@@ -26,9 +26,10 @@ def item(text, box):
     return SimpleNamespace(text=text, box=box)
 
 
-def argv(task_id=1, box=(100, 100, 80, 30), param="{}"):
+def argv(task_id=1, box=(100, 100, 80, 30), param="{}", node_name=""):
     return SimpleNamespace(
         task_detail=SimpleNamespace(task_id=task_id),
+        node_name=node_name,
         box=box,
         custom_action_param=param,
         custom_recognition_param=param,
@@ -118,6 +119,7 @@ def test_buyable_recognition_only_records_pending_until_confirmation():
     results = [item("进化之息", (100, 300, 80, 25)), item("040", (105, 340, 60, 25))]
     with (
         patch.object(alien_shop, "_ocr", return_value=results),
+        patch.object(alien_shop_marker, "load_marker", return_value={}),
         patch.object(alien_shop_marker, "mark_item") as mark,
     ):
         assert alien_shop.AlienShopRowState().analyze(None, arg) is not None
@@ -231,14 +233,79 @@ def test_missing_swipe_budget_is_isolated_per_task_and_stops_after_five():
 def test_purchase_is_marked_only_after_reward_confirmation():
     alien_shop_marker._PENDING_PURCHASES.clear()
     alien_shop_marker.remember_pending_purchase(91, "进化之息")
-    clicks = []
-    controller = SimpleNamespace(post_click=lambda x, y: SimpleNamespace(wait=lambda: clicks.append((x, y))))
-    context = SimpleNamespace(tasker=SimpleNamespace(controller=controller))
+    context = Mock()
+    context.tasker.controller.post_click.return_value.wait.return_value.succeeded = True
     with patch.object(alien_shop_marker, "mark_item", return_value=True) as mocked:
-        assert alien_shop_marker.AlienShopConfirmPurchase().run(context, argv(task_id=91))
+        assert alien_shop_marker.AlienShopConfirmPurchase().run(
+            context, argv(task_id=91, node_name="异星灰域_购买成功确认")
+        )
     mocked.assert_called_once_with("进化之息")
-    assert clicks == [(140, 115)]
+    context.tasker.controller.post_click.assert_called_once_with(140, 115)
     assert 91 not in alien_shop_marker._PENDING_PURCHASES
+
+
+def test_mail_alone_confirms_the_current_purchase_once_and_resets_cleanup_budget():
+    context = Mock()
+    click = context.tasker.controller.post_click
+    click.return_value.wait.return_value.succeeded = True
+    confirm = alien_shop_marker.AlienShopConfirmPurchase()
+    receipt = argv(95, box=(610, 430, 60, 36), node_name="异星灰域_购买转邮件确认")
+    with (
+        patch.dict(alien_shop_marker._PENDING_PURCHASES, clear=True),
+        patch.object(alien_shop_marker, "mark_item", return_value=True) as mark,
+    ):
+        alien_shop_marker.remember_pending_purchase(96, "构建蓝图")
+        assert not confirm.run(context, receipt)
+        mark.assert_not_called()
+        click.assert_not_called()
+        alien_shop_marker.remember_pending_purchase(95, "数据协议")
+        assert confirm.run(context, receipt)
+        assert not confirm.run(context, argv(95, node_name="异星灰域_购买成功确认"))
+        assert set(alien_shop_marker._PENDING_PURCHASES) == {96}
+        mark.assert_called_once_with("数据协议")
+        click.assert_called_once_with(640, 448)
+        context.clear_hit_count.assert_called_once_with("异星灰域_关闭结算弹窗")
+
+
+def test_mail_receipt_survives_failed_dismiss_and_partial_week_rerun():
+    context = Mock()
+    context.tasker.controller.post_click.return_value.wait.return_value.succeeded = False
+    task_id = 97
+    results = [item("进化之息", (100, 300, 80, 25)), item("040", (105, 340, 60, 25))]
+    with (
+        TemporaryDirectory() as directory,
+        patch.object(alien_shop_marker, "marker_file", return_value=Path(directory) / "week.json"),
+        patch.object(alien_shop_marker, "selected_items", return_value=["进化之息", "数据协议"]),
+        patch.dict(alien_shop_marker._PENDING_PURCHASES, clear=True),
+        patch.object(alien_shop, "_ocr", return_value=results),
+    ):
+        alien_shop_marker.remember_pending_purchase(task_id, "进化之息")
+        assert not alien_shop_marker.AlienShopConfirmPurchase().run(
+            context, argv(task_id, node_name="异星灰域_购买转邮件确认")
+        )
+        assert alien_shop_marker.actionable_missing(argv(task_id + 1)) == ["数据协议"]
+        arg = argv(task_id + 1, param=json.dumps({"name": "进化之息", "price": "40", "expect": "buyable"}))
+        assert alien_shop.AlienShopRowState().analyze(None, arg) is None
+        assert not alien_shop_marker._PENDING_PURCHASES
+
+
+def test_purchase_timeout_defers_without_a_blind_click_or_back_key():
+    context = Mock()
+    task_id = 99
+    pipeline = json.loads(PIPELINE_PATH.read_text(encoding="utf-8-sig"))
+    timeout = pipeline["异星灰域_购买未确认"]
+    arg = argv(task_id, box=(0, 0, 0, 0), param=json.dumps(timeout["custom_action_param"]))
+    with (
+        patch.dict(alien_shop_marker._PENDING_PURCHASES, clear=True),
+        patch.dict(alien_shop._DEFERRED_BY_TASK, clear=True),
+        patch.object(alien_shop_marker, "mark_item") as mark,
+    ):
+        alien_shop_marker.remember_pending_purchase(task_id, "构建蓝图")
+        assert alien_shop_marker.AlienShopCancelPurchase().run(context, arg)
+        assert task_id not in alien_shop_marker._PENDING_PURCHASES
+        assert alien_shop.deferred_items(task_id) == {"构建蓝图"}
+        mark.assert_not_called()
+        assert not context.mock_calls
 
 
 def test_purchase_error_dismisses_and_defers_without_marking_week_done():
@@ -315,9 +382,11 @@ def test_pipeline_and_ui_wiring_for_all_items():
         assert not any(node.startswith("异星灰域_标记完成_") for node in buy["next"])
 
     assert pipeline["异星灰域_数量最大"]["next"][0] == "异星灰域_购买不足提示"
-    assert pipeline["异星灰域_点购买"]["next"][:2] == [
-        "异星灰域_购买成功确认", "异星灰域_购买弹窗恢复"
+    submit = pipeline["异星灰域_点购买"]
+    assert submit["next"] == [
+        "异星灰域_购买转邮件确认", "异星灰域_购买成功确认", "异星灰域_购买弹窗恢复"
     ]
+    assert 0 < submit["timeout"] <= 10000 and submit["on_error"] == ["异星灰域_购买未确认"]
     recover = pipeline["异星灰域_购买弹窗恢复"]
     assert recover["custom_action"] == "alien_shop_cancel_purchase"
     assert recover["max_hit"] > 0 and "异星灰域_页面就绪" in recover["next"]
@@ -327,6 +396,31 @@ def test_pipeline_and_ui_wiring_for_all_items():
     assert pipeline["异星灰域_右滑回上页"]["max_hit"] == 5
     assert pipeline["异星灰域_左滑看更多"]["max_hit"] == 5
     assert pipeline["异星灰域_左滑看更多"]["recognition"]["param"]["custom_recognition"] == "alien_shop_has_actionable_missing"
+
+
+def test_mail_and_reward_layers_in_either_order_only_confirm_after_submit():
+    pipeline = json.loads(PIPELINE_PATH.read_text(encoding="utf-8-sig"))
+    mail = pipeline["异星灰域_购买转邮件确认"]
+    assert mail["recognition"] == "Or" and mail["any_of"] == ["通用_奖励转邮件确认"]
+    assert mail["custom_action"] == "alien_shop_confirm_purchase"
+    assert [name for name, node in pipeline.items()
+            if "异星灰域_购买转邮件确认" in node.get("next", [])] == ["异星灰域_点购买"]
+    cleanup = pipeline["异星灰域_关闭结算弹窗"]
+    assert cleanup["recognition"] == "Or" and cleanup["action"] == "Click"
+    assert cleanup["any_of"] == ["通用_奖励转邮件确认", "子任务_获得物品"]
+    assert 0 < cleanup["max_hit"] <= 3 and 0 < cleanup["timeout"] <= 3000
+    assert cleanup["next"] == ["异星灰域_关闭结算弹窗", "异星灰域_结算弹窗已消失"]
+    gone = pipeline["异星灰域_结算弹窗已消失"]
+    assert gone["inverse"] and gone["any_of"] == ["异星灰域_关闭结算弹窗"]
+    clear = "[JumpBack]异星灰域_关闭结算弹窗"
+    for name in ("异星灰域购买", "异星灰域_购买弹窗恢复", "异星灰域_购买不足提示"):
+        assert pipeline[name]["next"][0] == clear
+    for name in ("异星灰域_购买转邮件确认", "异星灰域_购买成功确认", "异星灰域_购买未确认"):
+        assert pipeline[name]["next"] == [clear, "异星灰域_购买弹窗恢复", "异星灰域_页面就绪"]
+        assert 0 < pipeline[name]["timeout"] <= 10000
+    for name in ["异星灰域_数量最大"] + ["异星灰域_购买_" + n for n in alien_shop_marker.ALL_ITEMS]:
+        options = pipeline[name]["next"]
+        assert options.index(clear) < options.index("异星灰域_点购买")
 
 
 if __name__ == "__main__":
