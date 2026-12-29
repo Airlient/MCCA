@@ -1,0 +1,92 @@
+name: Package MCCA v1.7.18
+
+on:
+  push:
+    branches: [package-v1.7.18]
+    paths: [.github/workflows/package-v1.7.18.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PYTHONIOENCODING: utf-8
+      MCCA_SOURCE: 36b4863ebfa58c66ef261386cd059f803f551dbe
+      MCCA_TAG: v1.7.18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 36b4863ebfa58c66ef261386cd059f803f551dbe
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build Windows package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $name = "MCCA-win-x86_64-$env:MCCA_TAG"
+          $out = Join-Path $env:RUNNER_TEMP $name
+          $constraints = Join-Path $env:RUNNER_TEMP "mcca-package-constraints.txt"
+          @('numpy==2.5.5', 'pip==26.3.1', 'maaagentbinary==1.0.1', 'strenum==0.5.0') | Set-Content -LiteralPath $constraints
+          $env:PIP_CONSTRAINT = $constraints
+          python -u tools/build_windows.py --output $out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $interface = Get-Content -Raw -LiteralPath (Join-Path $out 'interface.json') | ConvertFrom-Json
+          if ($interface.github -ne "https://github.com/Airlient/MCCA" -or $interface.version -ne $env:MCCA_TAG -or @($interface.preset[0].task).Count -ne 10) {
+            throw 'Unexpected version or 日常 preset'
+          }
+          $release_commit = git rev-parse HEAD
+          if ($release_commit -ne $env:MCCA_SOURCE) { throw 'Unexpected source checkout' }
+          @'
+          import json, sys
+          from pathlib import Path
+          from zipfile import ZipFile
+          with ZipFile(sys.argv[1]) as z:
+              assert z.testzip() is None
+              interface = json.loads(z.read("interface.json"))
+              assert interface["version"] == "v1.7.18"
+              assert interface["agent"]["child_exec"] == "{PROJECT_DIR}/python/python.exe"
+              for path in ["agent/limited_trade.py", "agent/alien_shop.py", "agent/alien_shop_marker.py"]:
+                  assert z.read(path) == Path(path).read_bytes(), path
+              for name in ["通用", "通用-扫荡", "每日探索", "限时贸易", "异星灰域购买"]:
+                  path = f"resource/base/pipeline/{name}.json"
+                  assert z.read(path) == Path("assets", path).read_bytes(), path
+              assert z.getinfo("python/python.exe").file_size > 0
+              assert z.getinfo("MFAAvalonia.exe").file_size > 0
+              print("Verified Windows archive, shop logic, sweep and shared resources.")
+          '@ | python - "$out.zip"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $asset = Get-Item -LiteralPath "$out.zip"
+          $sha = (Get-FileHash -LiteralPath $asset.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "MCCA_ASSET $($asset.Length) sha256:$sha"
+          "MCCA_PACKAGE=$($asset.FullName)" >> $env:GITHUB_ENV
+          "MCCA_SIZE=$($asset.Length)" >> $env:GITHUB_ENV
+          "MCCA_SHA=$sha" >> $env:GITHUB_ENV
+      - name: Upload to the existing release draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $raw = gh release view $env:MCCA_TAG --repo $env:GITHUB_REPOSITORY --json isDraft,targetCommitish,assets
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $release = $raw | ConvertFrom-Json
+          if (-not $release.isDraft -or $release.targetCommitish -ne $env:MCCA_SOURCE) {
+            throw 'Unexpected release draft'
+          }
+          $name = [IO.Path]::GetFileName($env:MCCA_PACKAGE)
+          if ($release.assets | Where-Object name -eq $name) { throw 'An asset already exists' }
+          gh release upload $env:MCCA_TAG $env:MCCA_PACKAGE --repo $env:GITHUB_REPOSITORY
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $assets = gh api "repos/$env:GITHUB_REPOSITORY/releases/501791677/assets" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $asset = $assets | Where-Object name -eq $name
+          if ($asset.state -ne 'uploaded' -or $asset.size -ne [long]$env:MCCA_SIZE -or $asset.digest -ne "sha256:$env:MCCA_SHA") {
+            throw 'Uploaded asset does not match the package'
+          }
+          "Verified asset $($asset.id): $($asset.size) bytes, $($asset.digest)"
