@@ -1,5 +1,10 @@
 {
     "ChipDetailReadTask": {
+        "focus": {
+            "Node.Action.Starting": "【芯片筛选 K01】检查芯片仓库和筛选配置",
+            "Node.Action.Failed": "【芯片筛选 K01】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【芯片筛选 K01】未能继续，请检查芯片入口或筛选方案（{name}）"
+        },
         "recognition": "DirectHit",
         "action": "Custom",
         "custom_action": "chip_atomic",
@@ -224,6 +229,11 @@
         }
     },
     "芯片_开始清理": {
+        "focus": {
+            "Node.Action.Starting": "【芯片筛选 K02】按配置进入芯片清理",
+            "Node.Action.Failed": "【芯片筛选 K02】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【芯片筛选 K02】未能继续，请检查筛选条件和品质（{name}）"
+        },
         "recognition": "Custom",
         "custom_recognition": "chip_state",
         "custom_recognition_param": {
@@ -265,6 +275,11 @@
         }
     },
     "芯片_初始化筛选": {
+        "focus": {
+            "Node.Action.Starting": "【芯片筛选 K03】初始化芯片筛选",
+            "Node.Action.Failed": "【芯片筛选 K03】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【芯片筛选 K03】未能继续，请检查筛选面板（{name}）"
+        },
         "recognition": "Custom",
         "custom_recognition": "chip_state",
         "custom_recognition_param": {
@@ -572,6 +587,11 @@
         }
     },
     "芯片_筛选完成": {
+        "focus": {
+            "Node.Action.Starting": "【芯片筛选 K05】本轮芯片筛选已结束",
+            "Node.Action.Failed": "【芯片筛选 K05】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【芯片筛选 K05】未能退出筛选页（{name}）"
+        },
         "recognition": "Custom",
         "custom_recognition": "chip_state",
         "custom_recognition_param": {
@@ -591,6 +611,10 @@
         }
     },
     "芯片_筛选失败": {
+        "focus": {
+            "Node.Action.Starting": "【芯片筛选 K04】芯片筛选异常，请检查芯片详情页",
+            "Node.Action.Failed": "【芯片筛选 K04】操作失败（{name}）"
+        },
         "recognition": "Custom",
         "custom_recognition": "chip_state",
         "custom_recognition_param": {

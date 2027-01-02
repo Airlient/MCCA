@@ -24,6 +24,8 @@ from pathlib import Path
 from maa.custom_action import CustomAction
 from maa.custom_recognition import CustomRecognition
 
+from gui_log import gui_log
+
 _ROOT = Path(__file__).resolve().parent.parent
 LOG_FILE = _ROOT / "logs" / "alien_shop_week.log"
 
@@ -259,6 +261,21 @@ class AlienShopHasActionableMissing(CustomRecognition):
         return CustomRecognition.AnalyzeResult(
             box=(0, 0, 0, 0), detail={"missing": missing}
         )
+
+
+class AlienShopReportDeferred(CustomAction):
+    """Summarize only this run's deferred items. Never edit the weekly marker."""
+
+    def run(self, context, argv) -> bool:
+        from alien_shop import deferred_items
+
+        deferred = deferred_items(_task_id(argv))
+        items = [name for name in ALL_ITEMS if name in deferred]
+        if items:
+            gui_log(context, "异星灰域 X13", "本轮暂缓 " + "、".join(items))
+        else:
+            gui_log(context, "异星灰域 X13", "未确认全部勾选商品，请检查货架和翻页结果")
+        return True
 
 
 class AlienShopMark(CustomAction):

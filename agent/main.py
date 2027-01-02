@@ -28,6 +28,7 @@ from alien_shop_marker import (
     AlienShopHasActionableMissing,
     AlienShopHasMissing,
     AlienShopMark,
+    AlienShopReportDeferred,
     AlienShopReset,
     AlienShopWeekDone,
 )
@@ -66,6 +67,7 @@ AgentServer.custom_recognition("alien_shop_has_actionable_missing")(
     AlienShopHasActionableMissing
 )
 AgentServer.custom_action("alien_shop_mark")(AlienShopMark)
+AgentServer.custom_action("alien_shop_report_deferred")(AlienShopReportDeferred)
 AgentServer.custom_action("alien_shop_cancel_purchase")(AlienShopCancelPurchase)
 AgentServer.custom_action("alien_shop_confirm_purchase")(AlienShopConfirmPurchase)
 AgentServer.custom_action("alien_shop_reset")(AlienShopReset)

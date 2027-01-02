@@ -1,5 +1,9 @@
 {
     "Shopping": {
+        "focus": {
+            "Node.Action.Starting": "【礼包 G01】查找补给站和每日礼包",
+            "Node.PipelineNode.Failed": "【礼包 G01】未能继续，请检查首页或补给站入口（{name}）"
+        },
         "next": [
             "[JumpBack]子任务_关闭调查问卷",
             "DailyGift",
@@ -9,6 +13,10 @@
         ]
     },
     "Shop": {
+        "focus": {
+            "Node.Action.Failed": "【礼包 G02】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【礼包 G02】未能继续，请检查补给站的礼包页签（{name}）"
+        },
         "max_hit": 4,
         "recognition": "OCR",
         "expected": [
@@ -28,6 +36,11 @@
         ]
     },
     "DailyGift": {
+        "focus": {
+            "Node.Action.Starting": "【礼包 G03】检查前五个礼包",
+            "Node.Action.Failed": "【礼包 G03】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【礼包 G03】未确认每日免费礼包状态（{name}）"
+        },
         "recognition": "OCR",
         "expected": "礼包",
         "roi": [
@@ -45,6 +58,11 @@
         ]
     },
     "DailyGiftYes": {
+        "focus": {
+            "Node.Action.Starting": "【礼包 G04】发现每日礼包，核对免费标识",
+            "Node.Action.Failed": "【礼包 G04】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【礼包 G04】未识别到免费标识（{name}）"
+        },
         "recognition": "And",
         "all_of": [
             {
@@ -77,6 +95,9 @@
         ]
     },
     "ForFree": {
+        "focus": {
+            "Node.PipelineNode.Failed": "【礼包 G05】未识别到免费领取按钮（{name}）"
+        },
         "recognition": "OCR",
         "expected": "^免费$",
         "roi": [
@@ -90,6 +111,11 @@
         ]
     },
     "Purchase": {
+        "focus": {
+            "Node.Action.Starting": "【礼包 G06】点击免费领取，等待奖励或返回首页",
+            "Node.Action.Failed": "【礼包 G06】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【礼包 G06】未能继续，请检查领取结果或奖励弹窗（{name}）"
+        },
         "recognition": "And",
         "all_of": [
             {
@@ -185,13 +211,19 @@
                 ]
             }
         ],
-        "focus": "每日免费礼包已领取",
+        "focus": {
+            "Node.Action.Starting": "【礼包 G07】每日免费礼包已领取",
+            "Node.PipelineNode.Failed": "【礼包 G07】未能继续，请检查返回首页的按钮（{name}）"
+        },
         "next": [
             "进入首页"
         ]
     },
     "免费礼包_完成": {
-        "focus": "前五个礼包中没有每日免费礼包",
+        "focus": {
+            "Node.Action.Starting": "【礼包 G08】前五个礼包里没有每日免费，本轮跳过",
+            "Node.PipelineNode.Failed": "【礼包 G08】未能继续，请检查返回首页的按钮（{name}）"
+        },
         "next": [
             "进入首页"
         ]

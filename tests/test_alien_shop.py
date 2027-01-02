@@ -146,6 +146,53 @@ def test_insufficient_tokens_defers_only_current_item():
         }, ensure_ascii=False))) is None
 
 
+def test_single_digit_balance_recovery_is_only_for_one_centered_glyph():
+    arg = argv()
+    context = Mock()
+    context.run_recognition.return_value = SimpleNamespace(hit=True, best_result=item("1", (1208, 39, 4, 12)))
+    arg.image = np.zeros((720, 1280, 3), dtype=np.uint8)
+    with patch.object(alien_shop, "_ocr", return_value=[]) as detect, patch.object(alien_shop, "log"):
+        assert alien_shop.read_tokens(context, arg) is None
+        context.run_recognition.assert_not_called()
+        arg.image[39:51, 1208:1212] = 210
+        assert alien_shop.read_tokens(context, arg) == 1
+        param = context.run_recognition.call_args.kwargs["pipeline_override"]["AlienShopSingleDigitOCR"]
+        assert param["only_rec"] and param["threshold"] >= 0.85
+        assert param["roi"] == [1197, 33, 27, 24]
+        context.run_recognition.reset_mock()
+        arg.image[39:51, 1196:1200] = 210
+        assert alien_shop.read_tokens(context, arg) is None
+        context.run_recognition.assert_not_called()
+        detect.return_value = [item("3895", (1190, 39, 40, 12))]
+        assert alien_shop.read_tokens(context, arg) == 3895
+        context.run_recognition.assert_not_called()
+
+
+def test_unknown_tokens_never_imply_affordability_or_weekly_success():
+    alien_shop._DEFERRED_BY_TASK.clear()
+    arg = argv(task_id=87, param=json.dumps({"name": "传说星尘券", "price": "50"}))
+    with (
+        patch.object(alien_shop, "_ocr", return_value=[]),
+        patch.object(alien_shop, "_find_card", return_value=((10, 20, 30, 40), 4, 50)),
+        patch.object(alien_shop, "log"),
+        patch.object(alien_shop_marker, "mark_item") as mark,
+    ):
+        assert alien_shop.AlienShopBroke().analyze(None, arg) is None
+        assert alien_shop.deferred_items(87) == {"传说星尘券"}
+        assert alien_shop.deferred_items(88) == set()
+        mark.assert_not_called()
+    pipeline = json.loads(PIPELINE_PATH.read_text(encoding="utf-8-sig"))
+    assert pipeline["异星灰域_购买分派"]["next"][-1] == "异星灰域_本轮暂缓"
+    report = pipeline["异星灰域_本轮暂缓"]
+    assert report["custom_action"] == "alien_shop_report_deferred"
+    assert "暂缓" in report["focus"]["Node.Action.Starting"]
+    with patch.object(alien_shop_marker, "gui_log") as emit, patch.object(alien_shop_marker, "mark_item") as mark:
+        assert alien_shop_marker.AlienShopReportDeferred().run(None, arg)
+        emit.assert_called_once_with(None, "异星灰域 X13", "本轮暂缓 传说星尘券")
+        mark.assert_not_called()
+    assert [n for n, v in pipeline.items() if "异星灰域购买_完成" in v.get("next", [])] == ["异星灰域_本周已完成"]
+
+
 def _write_instance(path, selected, resource="官服", serial="127.0.0.1:16416"):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({

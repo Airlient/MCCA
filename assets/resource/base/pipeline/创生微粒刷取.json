@@ -1,6 +1,8 @@
 {
     "创生微粒_任务完成": {
-        "focus": "创生微粒刷取完成",
+        "focus": {
+            "Node.Action.Starting": "【创生微粒 C12】创生微粒流程结束，已回到首页"
+        },
         "$__mpe_code": {
             "position": {
                 "x": 2892,
@@ -9,6 +11,10 @@
         }
     },
     "创生微粒_关卡01页面": {
+        "focus": {
+            "Node.Action.Starting": "【创生微粒 C04】已进入关卡 01，检查扫荡状态",
+            "Node.PipelineNode.Failed": "【创生微粒 C04】未能继续，请检查门票、扫荡按钮和解锁状态（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {
@@ -37,6 +43,10 @@
         }
     },
     "创生微粒_完成后返回主界面": {
+        "focus": {
+            "Node.Action.Failed": "【创生微粒 C13】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【创生微粒 C13】未能确认已回到首页（{name}）"
+        },
         "recognition": {
             "type": "TemplateMatch",
             "param": {
@@ -120,6 +130,10 @@
         }
     },
     "创生微粒_次数校准为3": {
+        "focus": {
+            "Node.Action.Starting": "【创生微粒 C06】核对可用门票和扫荡次数",
+            "Node.PipelineNode.Failed": "【创生微粒 C06】未能继续，请检查次数、加号及剩余门票（{name}）"
+        },
         "recognition": "OCR",
         "roi": [946, 541, 127, 39],
         "expected": "^开始\\s*战斗$",
@@ -139,6 +153,11 @@
         }
     },
     "创生微粒_每日探索分类页": {
+        "focus": {
+            "Node.Action.Starting": "【创生微粒 C02】在每日探索中查找核心开发",
+            "Node.Action.Failed": "【创生微粒 C02】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【创生微粒 C02】未找到核心开发（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {
@@ -183,6 +202,11 @@
         }
     },
     "创生微粒_点击扫荡": {
+        "focus": {
+            "Node.Action.Starting": "【创生微粒 C05】点击扫荡，等待次数窗口",
+            "Node.Action.Failed": "【创生微粒 C05】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【创生微粒 C05】未能继续，请检查次数弹窗或门票不足提示（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {
@@ -267,6 +291,10 @@
         }
     },
     "创生微粒_确认次数为3": {
+        "focus": {
+            "Node.Action.Starting": "【创生微粒 C07】已核对扫荡次数为 3 次",
+            "Node.PipelineNode.Failed": "【创生微粒 C07】未找到开始战斗按钮（{name}）"
+        },
         "recognition": "OCR",
         "roi": [810, 532, 265, 57],
         "expected": "^入场券\\s*[-−－]\\s*3$",
@@ -304,7 +332,10 @@
             }
         ],
         "action": "DoNothing",
-        "focus": "创生微粒已选中全部余票",
+        "focus": {
+            "Node.Action.Starting": "【创生微粒 C08】已选中全部剩余门票",
+            "Node.PipelineNode.Failed": "【创生微粒 C08】未找到开始战斗按钮（{name}）"
+        },
         "next": [
             "开始战斗"
         ]
@@ -326,7 +357,10 @@
                 "threshold": 0.2
             }
         ],
-        "focus": "本周超维跃升门票已用完",
+        "focus": {
+            "Node.Action.Starting": "【创生微粒 C09】本周门票已用完，跳过扫荡",
+            "Node.PipelineNode.Failed": "【创生微粒 C09】未能返回首页（{name}）"
+        },
         "next": [
             "创生微粒_完成后返回主界面"
         ],
@@ -354,7 +388,11 @@
         "action": "Click",
         "target": [1130, 659, 65, 30],
         "post_delay": 600,
-        "focus": "本周超维跃升门票已用完，关闭扫荡弹窗",
+        "focus": {
+            "Node.Action.Starting": "【创生微粒 C10】弹窗显示门票已用完，关闭后跳过扫荡",
+            "Node.Action.Failed": "【创生微粒 C10】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【创生微粒 C10】未能退出扫荡弹窗（{name}）"
+        },
         "next": [
             "创生微粒_完成后返回主界面"
         ]
@@ -375,7 +413,10 @@
             }
         ],
         "action": "DoNothing",
-        "focus": "创生微粒扫荡尚未解锁，保留门票并返回首页",
+        "focus": {
+            "Node.Action.Starting": "【创生微粒 C11】扫荡尚未解锁，保留门票",
+            "Node.PipelineNode.Failed": "【创生微粒 C11】未能返回首页（{name}）"
+        },
         "next": [
             "创生微粒_完成后返回主界面"
         ]
@@ -446,6 +487,11 @@
         }
     },
     "创生微粒_选择超维跃升": {
+        "focus": {
+            "Node.Action.Starting": "【创生微粒 C03】进入超维跃升，检查门票和关卡",
+            "Node.Action.Failed": "【创生微粒 C03】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【创生微粒 C03】未识别到关卡或门票（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {
@@ -473,6 +519,10 @@
         }
     },
     "创生微粒刷取": {
+        "focus": {
+            "Node.Action.Starting": "【创生微粒 C01】查找核心开发和超维跃升入口",
+            "Node.PipelineNode.Failed": "【创生微粒 C01】未能继续，请检查每日探索分类页（{name}）"
+        },
         "next": [
             "[JumpBack]子任务_关闭调查问卷",
             "创生微粒_次数弹窗接续",

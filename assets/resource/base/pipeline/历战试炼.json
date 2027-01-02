@@ -1,5 +1,9 @@
 {
     "历战试炼": {
+        "focus": {
+            "Node.Action.Starting": "【历战试炼 L01】查找历战试炼入口",
+            "Node.PipelineNode.Failed": "【历战试炼 L01】未能继续，请检查试炼入口和当前进度（{name}）"
+        },
         "next": [
             "活动探索-首页-出击",
             "历战试炼-关卡选择",
@@ -7,6 +11,11 @@
         ]
     },
     "历战试炼-关卡选择": {
+        "focus": {
+            "Node.Action.Starting": "【历战试炼 L02】核对关卡及难度",
+            "Node.Action.Failed": "【历战试炼 L02】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【历战试炼 L02】未能继续，请检查试炼关卡页面（{name}）"
+        },
         "recognition": "OCR",
         "expected": [
             "列表视图"
@@ -103,6 +112,11 @@
         ]
     },
     "历战试炼-开始行动": {
+        "focus": {
+            "Node.Action.Starting": "【历战试炼 L03】进入试炼战斗",
+            "Node.Action.Failed": "【历战试炼 L03】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【历战试炼 L03】未能继续，请检查战斗或结算页面（{name}）"
+        },
         "recognition": "OCR",
         "expected": "开始行动",
         "roi": [
@@ -194,6 +208,11 @@
         ]
     },
     "历战演练-一键领取": {
+        "focus": {
+            "Node.Action.Starting": "【历战试炼 L04】点击领取试炼奖励",
+            "Node.Action.Failed": "【历战试炼 L04】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【历战试炼 L04】未能继续，请检查奖励弹窗（{name}）"
+        },
         "recognition": "OCR",
         "expected": "一键领取",
         "roi": [
@@ -213,6 +232,10 @@
         ]
     },
     "历战演练-无奖励可领": {
+        "focus": {
+            "Node.Action.Starting": "【历战试炼 L05】当前没有可领取的试炼奖励",
+            "Node.PipelineNode.Failed": "【历战试炼 L05】未能退出试炼页面（{name}）"
+        },
         "recognition": "TemplateMatch",
         "template": "历战演练-无奖励可领.png",
         "roi": [

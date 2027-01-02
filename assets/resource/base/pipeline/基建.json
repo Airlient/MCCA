@@ -1229,6 +1229,10 @@
         ]
     },
     "基地": {
+        "focus": {
+            "Node.Action.Failed": "【基建 B02】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【基建 B02】未确认已进入基地（{name}）"
+        },
         "recognition": {
             "type": "TemplateMatch",
             "param": {
@@ -1246,8 +1250,7 @@
         },
         "post_delay": 3000,
         "next": [
-            "基建_收取资源",
-            "基建_驻员状况",
+            "基建_等待矿场就绪",
             "基地"
         ],
         "$__mpe_code": {
@@ -1289,6 +1292,10 @@
         }
     },
     "基建": {
+        "focus": {
+            "Node.Action.Starting": "【基建 B01】进入基建流程",
+            "Node.PipelineNode.Failed": "【基建 B01】未能继续，请检查首页基地入口（{name}）"
+        },
         "next": [
             "基建_前置_添加订单群好友",
             "基建_主体"
@@ -1301,12 +1308,15 @@
         }
     },
     "基建_主体": {
+        "focus": {
+            "Node.PipelineNode.Failed": "【基建 B14】未能确认基地入口或矿场页面（{name}）"
+        },
         "on_error": [
             "基建_错误收尾"
         ],
         "next": [
             "基地",
-            "基建_收取资源",
+            "基建_等待矿场就绪",
             "[JumpBack]子任务_进入首页"
         ],
         "$__mpe_code": {
@@ -1372,6 +1382,10 @@
         }
     },
     "基建_错误收尾": {
+        "focus": {
+            "Node.Action.Starting": "【基建 B13】基建中途异常，尝试返回首页",
+            "Node.PipelineNode.Failed": "【基建 B13】未能回到首页（{name}）"
+        },
         "next": [
             "基建_后置_拉黑订单群好友",
             "通用-返回主页"
@@ -1396,6 +1410,9 @@
         }
     },
     "基建_完成": {
+        "focus": {
+            "Node.Action.Starting": "【基建 B12】基建流程已结束"
+        },
         "recognition": "DirectHit",
         "action": "DoNothing",
         "$__mpe_code": {
@@ -1448,6 +1465,11 @@
         }
     },
     "基建_交易": {
+        "focus": {
+            "Node.Action.Starting": "【基建 B07】进入交易所，检查素材和订单",
+            "Node.Action.Failed": "【基建 B07】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【基建 B07】未能继续，请检查交易所页面（{name}）"
+        },
         "enabled": true,
         "recognition": {
             "type": "TemplateMatch",
@@ -1642,6 +1664,10 @@
         }
     },
     "基建_制作素材_材料不足": {
+        "focus": {
+            "Node.Action.Starting": "【基建 B08】制作素材不足，退出制作界面",
+            "Node.PipelineNode.Failed": "【基建 B08】未能返回交易所（{name}）"
+        },
         "recognition": {
             "type": "ColorMatch",
             "param": {
@@ -1895,6 +1921,11 @@
         }
     },
     "基建_拜访好友": {
+        "focus": {
+            "Node.Action.Starting": "【基建 B10】开始检查好友订单",
+            "Node.Action.Failed": "【基建 B10】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【基建 B10】未能进入好友基地（{name}）"
+        },
         "recognition": {
             "type": "TemplateMatch",
             "param": {
@@ -1969,6 +2000,10 @@
         }
     },
     "基建_拜访好友结束": {
+        "focus": {
+            "Node.Action.Starting": "【基建 B11】好友订单检查结束",
+            "Node.PipelineNode.Failed": "【基建 B11】未能退出好友基地（{name}）"
+        },
         "recognition": {
             "type": "TemplateMatch",
             "param": {
@@ -2708,7 +2743,24 @@
             }
         }
     },
+    "基建_等待矿场就绪": {
+        "focus": {
+            "Node.Action.Starting": "【基建 B03】核对矿场位置和可收资源",
+            "Node.PipelineNode.Failed": "【基建 B03】未能继续，请检查矿场图标是否可见（{name}）"
+        },
+        "doc": "基地入场时矿物图标还在上移，等到驻员菜单出现并稳定后再定位。",
+        "recognition": "Or",
+        "any_of": ["基建_驻员状况"],
+        "post_delay": 1200,
+        "timeout": 8000,
+        "next": ["基建_收取资源", "基建_矿场已无可收资源"]
+    },
     "基建_收取资源": {
+        "focus": {
+            "Node.Action.Starting": "【基建 B04】点击矿场收取资源，等待复核",
+            "Node.Action.Failed": "【基建 B04】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【基建 B04】未能继续，请检查矿场收取标记或奖励弹窗（{name}）"
+        },
         "recognition": {
             "type": "TemplateMatch",
             "param": {
@@ -2722,12 +2774,17 @@
             }
         },
         "action": {
-            "type": "Click"
+            "type": "Click",
+            "param": {"target_offset": [24, 13, -48, -26]}
         },
-        "post_delay": 2000,
+        "max_hit": 3,
+        "post_delay": 1500,
+        "timeout": 8000,
         "next": [
+            "[JumpBack]通用_奖励转邮件确认",
             "[JumpBack]子任务_获得物品",
-            "基建_驻员状况"
+            "基建_收取资源",
+            "基建_矿场已无可收资源"
         ],
         "$__mpe_code": {
             "position": {
@@ -2735,6 +2792,23 @@
                 "y": 137
             }
         }
+    },
+    "基建_矿场已无可收资源": {
+        "doc": "MaaFramework 5.14 的组合子识别不应用 inverse。独立复核后必须仍能找到驻员菜单。",
+        "recognition": "Or",
+        "any_of": ["基建_收取资源"],
+        "inverse": true,
+        "timeout": 7000,
+        "next": ["基建_矿场确认在基地"]
+    },
+    "基建_矿场确认在基地": {
+        "recognition": "Or",
+        "any_of": ["基建_驻员状况"],
+        "focus": {
+            "Node.Action.Starting": "【基建 B05】已核对矿场，当前无待收矿物",
+            "Node.PipelineNode.Failed": "【基建 B05】未能进入下一项基建操作（{name}）"
+        },
+        "next": ["基建_驻员状况"]
     },
     "基建_收取资源_不换班": {
         "recognition": {
@@ -3342,6 +3416,10 @@
         }
     },
     "基建_自己交付": {
+        "focus": {
+            "Node.Action.Starting": "【基建 B09】检查自己可交付的订单",
+            "Node.PipelineNode.Failed": "【基建 B09】未能继续，请检查自己的订单列表（{name}）"
+        },
         "post_wait_freezes": {
             "target": [272, 89, 909, 603],
             "time": 2000,
@@ -3567,6 +3645,11 @@
         }
     },
     "基建_驻员状况": {
+        "focus": {
+            "Node.Action.Starting": "【基建 B06】检查驻员和换班预设",
+            "Node.Action.Failed": "【基建 B06】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【基建 B06】未能继续，请检查驻员状态页和预设按钮（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {

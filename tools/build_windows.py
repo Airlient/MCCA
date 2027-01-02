@@ -5,6 +5,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -20,6 +21,21 @@ RELEASES = [
 ]
 
 
+def next_version(version: str) -> str:
+    """Keep the patch component single-digit, including upgrades from 1.7.18."""
+    major, minor, patch = map(int, version.removeprefix("v").split("."))
+    if patch >= 9:
+        return f"{major}.{minor + 1}.0"
+    return f"{major}.{minor}.{patch + 1}"
+
+
+def check_release_version(version: str) -> None:
+    # Keep custom development build names working. Enforce the rule for release tags.
+    match = re.fullmatch(r"v?(\d+\.\d+\.(\d+))(?:[-+].*)?", version)
+    if match and len(match[2]) > 1:
+        raise ValueError(f"Use a single-digit patch version. Next series: v{next_version(match[1])}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True,
@@ -27,7 +43,13 @@ def main():
     parser.add_argument("--cache", type=Path, default=ROOT / "build" / "downloads")
     project_version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
     parser.add_argument("--version", default=f"v{project_version}")
+    parser.add_argument("--next-version", action="version", version=next_version(project_version),
+                        help="Print the next release version without building")
     args = parser.parse_args()
+    try:
+        check_release_version(args.version)
+    except ValueError as exc:
+        parser.error(str(exc))
     output = args.output.resolve()
     if output.exists():
         parser.error(f"Output already exists: {output}")

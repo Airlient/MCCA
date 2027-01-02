@@ -335,6 +335,10 @@
         }
     },
     "芯片制作任务开始": {
+        "focus": {
+            "Node.Action.Starting": "【芯片制造 F01】查找制造入口和芯片槽位",
+            "Node.PipelineNode.Failed": "【芯片制造 F01】未能继续，请检查制造页面（{name}）"
+        },
         "next": [
             "进入基建",
             "[JumpBack]子任务_进入首页"
@@ -347,6 +351,11 @@
         }
     },
     "芯片构建": {
+        "focus": {
+            "Node.Action.Starting": "【芯片制造 F02】检查芯片构建选项",
+            "Node.Action.Failed": "【芯片制造 F02】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【芯片制造 F02】未能继续，请检查芯片类型和材料（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {
@@ -370,6 +379,10 @@
         }
     },
     "芯片满了": {
+        "focus": {
+            "Node.Action.Starting": "【芯片制造 F03】芯片容量已满，请检查仓库",
+            "Node.PipelineNode.Failed": "【芯片制造 F03】未能退出容量提示（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {
@@ -389,6 +402,11 @@
         }
     },
     "获得芯片": {
+        "focus": {
+            "Node.Action.Starting": "【芯片制造 F04】识别到获得芯片，检查后续操作",
+            "Node.Action.Failed": "【芯片制造 F04】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【芯片制造 F04】未能继续，请检查芯片奖励弹窗（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {

@@ -17,6 +17,7 @@ from chip_filter_flow import DETAIL_CLOSE_BLANK
 from chip_plan_service import PROJECT_ROOT, load_filter_plan
 from chip_recognition import evaluate_chip
 from daily_chip_rewards import DailyChipRewardFlow, _new_summary
+from gui_log import gui_log
 from stop_guard import ActionStopped, ensure_running
 from viewport import REFERENCE_SIZE, image_size, scale_swipe
 
@@ -714,6 +715,8 @@ class LimitedTradeSetupAction(CustomAction):
                     )
                 if _SESSION["selected_total"] == 0:
                     log.info("当前无符合要求物品，未执行购买操作")
+                else:
+                    gui_log(context, "限时贸易 T11", f"筛选出 {_SESSION['selected_total']} 项可购商品，准备逐项检查")
                 log.info(
                     "限时贸易所两页识别：第一页=%s；左拖后=%s；去重补充=%s",
                     "、".join(_SESSION["first"]) or "无",
@@ -726,9 +729,11 @@ class LimitedTradeSetupAction(CustomAction):
             if operation == "read_coin_balance":
                 balance = engine.coin_balance(context)
                 if balance is None:
+                    gui_log(context, "限时贸易 T12", "未能读出星币余额，本轮停止购买")
                     return False
                 _SESSION["coin_balance"] = balance
                 floor = int((_SESSION.get("settings") or {}).get("coin_floor") or 0)
+                gui_log(context, "限时贸易 T12", f"当前星币 {balance}，设置下限 {floor}")
                 below_floor = balance < floor
                 _SESSION["coin_below_floor"] = below_floor
                 if below_floor:

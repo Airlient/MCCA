@@ -1,12 +1,7 @@
 {
     "Awards": {
-        "next": [
-            "[JumpBack]子任务_点击取消",
-            "[JumpBack]子任务_关闭公告",
-            "Mail",
-            "NoMail",
-            "[JumpBack]子任务_进入首页"
-        ]
+        "doc": "旧版入口与当前日常预设共用同一套领奖确认。",
+        "next": ["领取奖励"]
     },
     "Mail": {
         "recognition": "TemplateMatch",
@@ -444,6 +439,10 @@
         ]
     },
     "领取奖励": {
+        "focus": {
+            "Node.Action.Starting": "【领奖 R01】检查首页邮箱和任务入口",
+            "Node.PipelineNode.Failed": "【领奖 R01】未能继续，请检查首页、邮箱入口或遮挡弹窗（{name}）"
+        },
         "next": [
             "[JumpBack]子任务_关闭调查问卷",
             "[JumpBack]子任务_点击取消",
@@ -451,457 +450,525 @@
             "领取奖励_跳过邮箱",
             "邮件",
             "无邮件",
+            "邮件_领取",
+            "邮件_无附件",
             "[JumpBack]子任务_进入首页"
         ]
     },
     "领取奖励_跳过邮箱": {
+        "focus": {
+            "Node.Action.Starting": "【领奖 R02】按配置跳过邮箱，查找常规任务",
+            "Node.PipelineNode.Failed": "【领奖 R02】未找到常规任务入口（{name}）"
+        },
         "recognition": "DirectHit",
         "enabled": false,
-        "next": [
-            "每日任务",
-            "无每日任务",
-            "通行证",
-            "[JumpBack]子任务_进入首页"
-        ]
+        "next": ["每日任务", "无每日任务", "[JumpBack]子任务_进入首页"]
     },
     "邮件": {
-        "recognition": "TemplateMatch",
-        "template": "Infrastructures/mail.png",
-        "roi": [
-            1025,
-            15,
-            120,
-            50
+        "focus": {
+            "Node.Action.Starting": "【领奖 R03】打开邮箱，核对附件",
+            "Node.Action.Failed": "【领奖 R03】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R03】未识别到附件按钮或空邮箱（{name}）"
+        },
+        "recognition": "And",
+        "all_of": [
+            {"recognition": "TemplateMatch", "template": "Infrastructures/mail.png", "roi": [1025, 15, 120, 50]},
+            "首页_底栏交叉确认"
         ],
         "action": "Click",
-        "post_delay": 2000,
-        "next": [
-            "邮件_领取",
-            "邮件",
-            "进入首页"
-        ]
+        "target": [1068, 35, 13, 14],
+        "post_delay": 1500,
+        "timeout": 10000,
+        "next": ["邮件_领取", "邮件_无附件"]
     },
     "邮件_领取": {
-        "recognition": "ColorMatch",
-        "roi": [
-            230,
-            606,
-            160,
-            64
+        "focus": {
+            "Node.Action.Starting": "【领奖 R04】点击领取附件，等待邮箱状态更新",
+            "Node.Action.Failed": "【领奖 R04】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R04】未能继续，请检查附件按钮或奖励弹窗（{name}）"
+        },
+        "recognition": "And",
+        "all_of": [
+            {"recognition": "OCR", "roi": [1045, 119, 202, 60], "expected": "待领取邮件"},
+            {"recognition": "ColorMatch", "method": 4, "roi": [240, 619, 130, 33], "lower": [225, 176, 50], "upper": [255, 225, 125], "count": 300}
         ],
-        "method": 4,
-        "lower": [
-            230,
-            190,
-            76
-        ],
-        "upper": [
-            255,
-            210,
-            90
-        ],
-        "count": 7,
         "action": "Click",
-        "post_delay": 2000,
-        "next": [
-            "每日任务",
-            "无每日任务",
-            "邮件_领取",
-            "[JumpBack]子任务_进入首页"
-        ]
+        "target": [290, 630, 28, 16],
+        "max_hit": 3,
+        "post_delay": 1200,
+        "timeout": 10000,
+        "next": ["[JumpBack]通用_奖励转邮件确认", "[JumpBack]子任务_获得物品", "邮件_领取", "邮件_无附件"]
+    },
+    "邮件_无附件": {
+        "doc": "过期通知也有邮件红点。确认没有待领附件后返回首页，再进入常规任务。",
+        "recognition": "Or",
+        "any_of": [
+            {"recognition": "OCR", "only_rec": true, "roi": [1071, 132, 159, 31], "expected": "^待领取邮件\\s*[：:]?\\s*0$"},
+            {"recognition": "OCR", "roi": [15, 115, 1245, 425], "expected": "^(暂无邮件|没有邮件|没有任何邮件|暂无任何邮件)$"}
+        ],
+        "action": "Click",
+        "target": [206, 39, 20, 14],
+        "post_delay": 1700,
+        "timeout": 12000,
+        "focus": {
+            "Node.Action.Starting": "【领奖 R05】邮箱无待领附件，继续查找常规任务",
+            "Node.Action.Failed": "【领奖 R05】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R05】未能从邮箱回到任务入口（{name}）"
+        },
+        "next": ["每日任务", "无每日任务"]
     },
     "无邮件": {
+        "focus": {
+            "Node.Action.Starting": "【领奖 R06】首页未检测到邮件提醒，继续查找常规任务",
+            "Node.PipelineNode.Failed": "【领奖 R06】未找到常规任务入口（{name}）"
+        },
         "recognition": "Or",
         "any_of": [
-            {
-                "recognition": "TemplateMatch",
-                "template": "StartUp/NoMail.png",
-                "roi": [1025, 15, 120, 50]
-            },
+            {"recognition": "TemplateMatch", "template": "StartUp/NoMail.png", "roi": [1025, 15, 120, 50]},
             "首页_底栏交叉确认"
         ],
-        "next": [
-            "每日任务",
-            "无每日任务",
-            "通行证",
-            "[JumpBack]子任务_进入首页"
-        ]
+        "next": ["每日任务", "无每日任务"]
     },
     "每日任务": {
+        "focus": {
+            "Node.Action.Starting": "【领奖 R07】打开常规任务，核对日常奖励",
+            "Node.Action.Failed": "【领奖 R07】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R07】未能继续，请检查任务页签和一键领取按钮（{name}）"
+        },
         "recognition": "TemplateMatch",
         "template": "StartUp/DailyTask.png",
-        "roi": [
-            684,
-            606,
-            80,
-            80
-        ],
+        "roi": [684, 606, 80, 80],
         "action": "Click",
-        "next": [
-            "每日任务_领取0",
-            "每日任务_领取1",
-            "每日任务_领取2",
-            "每日任务"
-        ]
-    },
-    "每日任务_领取0": {
-        "recognition": "ColorMatch",
-        "roi": [
-            23,
-            233,
-            36,
-            43
-        ],
-        "method": 4,
-        "lower": [
-            120,
-            120,
-            120
-        ],
-        "upper": [
-            160,
-            160,
-            160
-        ],
-        "count": 7,
-        "action": "Click",
-        "next": [
-            "每日任务_领取1",
-            "每日任务_领取2"
-        ]
-    },
-    "每日任务_领取1": {
-        "recognition": "ColorMatch",
-        "roi": [
-            1083,
-            102,
-            44,
-            30
-        ],
-        "method": 4,
-        "lower": [
-            230,
-            190,
-            76
-        ],
-        "upper": [
-            255,
-            210,
-            90
-        ],
-        "count": 7,
-        "action": "Click",
-        "next": [
-            "[JumpBack]子任务_获得物品",
-            "每日任务_领取1",
-            "每日任务_领取2"
-        ]
-    },
-    "每日任务_领取2": {
-        "recognition": "ColorMatch",
-        "roi": [
-            23,
-            303,
-            36,
-            43
-        ],
-        "method": 4,
-        "lower": [
-            120,
-            120,
-            120
-        ],
-        "upper": [
-            160,
-            160,
-            160
-        ],
-        "count": 7,
-        "action": "Click",
-        "next": [
-            "每日任务_领取3",
-            "通行证",
-            "无通行证",
-            "[JumpBack]子任务_进入首页"
-        ]
-    },
-    "每日任务_领取3": {
-        "recognition": "ColorMatch",
-        "roi": [
-            1083,
-            102,
-            44,
-            30
-        ],
-        "method": 4,
-        "lower": [
-            230,
-            190,
-            76
-        ],
-        "upper": [
-            255,
-            210,
-            90
-        ],
-        "count": 7,
-        "action": "Click",
-        "next": [
-            "[JumpBack]子任务_获得物品",
-            "通行证",
-            "无通行证",
-            "每日任务_领取3",
-            "[JumpBack]子任务_进入首页"
-        ]
+        "target": [704, 635, 18, 15],
+        "post_delay": 1300,
+        "timeout": 10000,
+        "next": ["每日任务_领取0", "每日任务_领取1", "每日任务_领取2"]
     },
     "无每日任务": {
+        "focus": {
+            "Node.Action.Starting": "【领奖 R08】首页未见任务红点，仍进常规任务核对",
+            "Node.Action.Failed": "【领奖 R08】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R08】未能继续，请检查任务页签和一键领取按钮（{name}）"
+        },
+        "doc": "首页红点可能漏识别，即使没有看到红点也要进任务页核对。",
         "recognition": "Or",
         "any_of": [
-            {
-                "recognition": "TemplateMatch",
-                "template": ["StartUp/NoDailyTask.png", "StartUp/NoDailyTask2.png"],
-                "threshold": 0.67,
-                "roi": [716, 612, 30, 30]
-            },
+            {"recognition": "TemplateMatch", "template": ["StartUp/NoDailyTask.png", "StartUp/NoDailyTask2.png"], "threshold": 0.67, "roi": [716, 612, 30, 30]},
             "首页_底栏交叉确认"
         ],
-        "next": [
-            "通行证",
-            "无通行证",
-            "[JumpBack]子任务_进入首页"
+        "action": "Click",
+        "target": [704, 635, 18, 15],
+        "post_delay": 1300,
+        "timeout": 10000,
+        "next": ["每日任务_领取0", "每日任务_领取1", "每日任务_领取2"]
+    },
+    "每日任务_常规任务页": {
+        "recognition": "OCR",
+        "roi": [12, 137, 179, 70],
+        "expected": "常规任务"
+    },
+    "每日任务_日常页": {
+        "recognition": "And",
+        "all_of": [
+            "每日任务_常规任务页",
+            {"recognition": "ColorMatch", "method": 4, "roi": [46, 237, 53, 32], "lower": [225, 176, 50], "upper": [255, 225, 125], "count": 45}
         ]
+    },
+    "每日任务_周常页": {
+        "recognition": "And",
+        "all_of": [
+            "每日任务_常规任务页",
+            {"recognition": "ColorMatch", "method": 4, "roi": [46, 307, 53, 32], "lower": [225, 176, 50], "upper": [255, 225, 125], "count": 45}
+        ]
+    },
+    "每日任务_一键可领": {
+        "recognition": "ColorMatch",
+        "method": 4,
+        "roi": [1079, 88, 136, 35],
+        "lower": [225, 176, 50],
+        "upper": [255, 225, 125],
+        "count": 450
+    },
+    "每日任务_一键置灰": {
+        "recognition": "ColorMatch",
+        "method": 4,
+        "roi": [1079, 88, 136, 35],
+        "lower": [45, 30, 7],
+        "upper": [98, 78, 50],
+        "count": 1800
+    },
+    "每日任务_领取0": {
+        "focus": {
+            "Node.Action.Starting": "【领奖 R09】切回日常任务页",
+            "Node.Action.Failed": "【领奖 R09】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R09】未能确认日常页的一键领取状态（{name}）"
+        },
+        "doc": "游戏会记住上次的页签，打开时若停在周常则先切回日常。",
+        "recognition": "Or",
+        "any_of": ["每日任务_周常页"],
+        "action": "Click",
+        "target": [57, 242, 32, 19],
+        "post_delay": 800,
+        "timeout": 8000,
+        "next": ["每日任务_领取1", "每日任务_领取2"]
+    },
+    "每日任务_领取1": {
+        "focus": {
+            "Node.Action.Starting": "【领奖 R10】点击日常一键领取，等待按钮置灰",
+            "Node.Action.Failed": "【领奖 R10】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R10】未能继续，请检查日常一键领取按钮或奖励弹窗（{name}）"
+        },
+        "recognition": "And",
+        "all_of": ["每日任务_日常页", "每日任务_一键可领"],
+        "action": "Click",
+        "target": [1133, 100, 35, 14],
+        "post_delay": 1300,
+        "max_hit": 3,
+        "timeout": 9000,
+        "next": ["[JumpBack]通用_奖励转邮件确认", "[JumpBack]子任务_获得物品", "每日任务_领取1", "每日任务_领取2"]
+    },
+    "每日任务_领取2": {
+        "recognition": "And",
+        "all_of": ["每日任务_日常页", "每日任务_一键置灰"],
+        "timeout": 5000,
+        "next": ["每日任务_日常无待领"]
+    },
+    "每日任务_日常无待领": {
+        "recognition": "Or",
+        "any_of": [
+            "每日任务_一键可领",
+            {"recognition": "ColorMatch", "method": 4, "roi": [128, 233, 27, 37], "lower": [208, 0, 22], "upper": [255, 65, 123], "count": 45}
+        ],
+        "inverse": true,
+        "action": "Click",
+        "target": [56, 315, 33, 18],
+        "post_delay": 800,
+        "timeout": 9000,
+        "focus": {
+            "Node.Action.Starting": "【领奖 R11】日常已无待领，切换到周常",
+            "Node.Action.Failed": "【领奖 R11】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R11】未能确认周常页的一键领取状态（{name}）"
+        },
+        "next": ["每日任务_领取3", "每日任务_周常已核对"]
+    },
+    "每日任务_领取3": {
+        "focus": {
+            "Node.Action.Starting": "【领奖 R12】点击周常一键领取，等待按钮置灰",
+            "Node.Action.Failed": "【领奖 R12】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R12】未能继续，请检查周常一键领取按钮或奖励弹窗（{name}）"
+        },
+        "recognition": "And",
+        "all_of": ["每日任务_周常页", "每日任务_一键可领"],
+        "action": "Click",
+        "target": [1133, 100, 35, 14],
+        "post_delay": 1300,
+        "max_hit": 3,
+        "timeout": 9000,
+        "next": ["[JumpBack]通用_奖励转邮件确认", "[JumpBack]子任务_获得物品", "每日任务_领取3", "每日任务_周常已核对"]
+    },
+    "每日任务_周常已核对": {
+        "recognition": "And",
+        "all_of": ["每日任务_周常页", "每日任务_一键置灰"],
+        "timeout": 5000,
+        "next": ["每日任务_周常无待领"]
+    },
+    "每日任务_周常无待领": {
+        "recognition": "Or",
+        "any_of": [
+            "每日任务_一键可领",
+            {"recognition": "ColorMatch", "method": 4, "roi": [128, 305, 27, 37], "lower": [208, 0, 22], "upper": [255, 65, 123], "count": 45}
+        ],
+        "inverse": true,
+        "action": "Click",
+        "target": [206, 39, 20, 14],
+        "post_delay": 1800,
+        "timeout": 12000,
+        "focus": {
+            "Node.Action.Starting": "【领奖 R13】周常已无待领，返回首页查找勘探指南",
+            "Node.Action.Failed": "【领奖 R13】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R13】未能继续，请检查首页侧栏的勘探指南入口（{name}）"
+        },
+        "next": ["通行证", "通行证_下拉查找"]
     },
     "通行证": {
-        "recognition": "TemplateMatch",
-        "template": "StartUp/DailyTask.png",
-        "roi": [
-            44,
-            97,
-            36,
-            36
+        "focus": {
+            "Node.Action.Starting": "【领奖 R15】打开勘探指南",
+            "Node.Action.Failed": "【领奖 R15】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R15】未能继续，请检查勘探指南任务按钮（{name}）"
+        },
+        "recognition": "And",
+        "all_of": [
+            "首页_底栏交叉确认",
+            {"recognition": "OCR", "expected": "勘探指南", "roi": [60, 97, 174, 295]}
         ],
+        "box_index": 1,
         "action": "Click",
-        "next": [
-            "通行证_任务",
-            "通行证"
-        ]
+        "post_delay": 1800,
+        "timeout": 10000,
+        "next": ["通行证_任务"]
+    },
+    "通行证_下拉查找": {
+        "doc": "活动多时，勘探指南可能滑到可见区域上方。只在首页下拉左侧菜单。",
+        "recognition": "Or",
+        "any_of": ["首页_底栏交叉确认"],
+        "action": "Swipe",
+        "begin": [94, 154, 20, 18],
+        "end": [94, 376, 20, 18],
+        "duration": 560,
+        "post_delay": 1100,
+        "max_hit": 2,
+        "timeout": 6000,
+        "focus": {
+            "Node.Action.Starting": "【领奖 R14】下拉首页侧栏查找勘探指南",
+            "Node.Action.Failed": "【领奖 R14】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R14】多次查找仍未确认勘探指南入口（{name}）"
+        },
+        "next": ["通行证", "通行证_下拉查找"]
     },
     "通行证_任务": {
+        "focus": {
+            "Node.Action.Starting": "【领奖 R16】核对勘探指南每日任务",
+            "Node.Action.Failed": "【领奖 R16】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R16】未能继续，请检查指南任务面板和每日页签（{name}）"
+        },
         "recognition": "OCR",
-        "expected": [
-            "任务"
-        ],
-        "roi": [
-            948,
-            274,
-            159,
-            76
-        ],
+        "expected": "^任务$",
+        "roi": [940, 276, 158, 79],
         "action": "Click",
-        "next": [
-            "通行证_领取日任务奖励",
-            "通行证_周任务",
-            "通行证_任务"
+        "target": [997, 310, 30, 14],
+        "post_delay": 1100,
+        "timeout": 9000,
+        "next": ["通行证_切回日任务", "通行证_领取日任务奖励", "通行证_周任务"]
+    },
+    "通行证_任务面板": {
+        "recognition": "OCR",
+        "expected": "勘探任务",
+        "roi": [167, 73, 171, 55]
+    },
+    "通行证_日任务页": {
+        "recognition": "And",
+        "all_of": [
+            "通行证_任务面板",
+            {"recognition": "ColorMatch", "method": 4, "roi": [237, 145, 107, 41], "lower": [225, 176, 50], "upper": [255, 225, 125], "count": 110}
         ]
+    },
+    "通行证_周任务页": {
+        "recognition": "And",
+        "all_of": [
+            "通行证_任务面板",
+            {"recognition": "ColorMatch", "method": 4, "roi": [237, 216, 107, 41], "lower": [225, 176, 50], "upper": [255, 225, 125], "count": 110}
+        ]
+    },
+    "通行证_本期任务页": {
+        "recognition": "And",
+        "all_of": [
+            "通行证_任务面板",
+            {"recognition": "ColorMatch", "method": 4, "roi": [237, 287, 107, 41], "lower": [225, 176, 50], "upper": [255, 225, 125], "count": 110}
+        ]
+    },
+    "通行证_切回日任务": {
+        "focus": {
+            "Node.Action.Failed": "【领奖 R17】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R17】未确认指南每日任务页（{name}）"
+        },
+        "recognition": "Or",
+        "any_of": ["通行证_周任务页", "通行证_本期任务页"],
+        "action": "Click",
+        "target": [260, 156, 54, 21],
+        "post_delay": 900,
+        "timeout": 9000,
+        "next": ["通行证_领取日任务奖励", "通行证_周任务"]
+    },
+    "通行证_可领取任务": {
+        "doc": "只点标有领取奖励的金色按钮，不点同列的前往。",
+        "recognition": "And",
+        "all_of": [
+            {"recognition": "OCR", "roi": [900, 165, 190, 460], "expected": "^领取奖励$", "sub_name": "claim"},
+            {"recognition": "ColorMatch", "method": 4, "roi": "claim", "roi_offset": [-24, 0, 0, 0], "lower": [225, 176, 50], "upper": [255, 225, 125], "count": 130}
+        ],
+        "box_index": 0
+    },
+    "通行证_有金色按钮": {
+        "recognition": "ColorMatch",
+        "method": 4,
+        "roi": [916, 175, 21, 425],
+        "lower": [225, 176, 50],
+        "upper": [255, 225, 125],
+        "count": 110
     },
     "通行证_领取日任务奖励": {
-        "recognition": "ColorMatch",
-        "roi": [
-            922,
-            211,
-            36,
-            26
-        ],
-        "method": 4,
-        "lower": [
-            220,
-            180,
-            70
-        ],
-        "upper": [
-            255,
-            220,
-            100
-        ],
-        "count": 7,
+        "focus": {
+            "Node.Action.Starting": "【领奖 R18】点击领取指南每日奖励，等待核对",
+            "Node.Action.Failed": "【领奖 R18】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R18】未能继续，请检查指南每日领取按钮或奖励弹窗（{name}）"
+        },
+        "recognition": "And",
+        "all_of": ["通行证_日任务页", "通行证_可领取任务"],
+        "box_index": 1,
         "action": "Click",
-        "post_delay": 1000,
-        "next": [
-            "[JumpBack]子任务_获得物品",
-            "通行证_周任务",
-            "通行证_领取日任务奖励"
-        ]
+        "max_hit": 8,
+        "post_delay": 1050,
+        "timeout": 9000,
+        "next": ["[JumpBack]通用_奖励转邮件确认", "[JumpBack]子任务_获得物品", "通行证_领取日任务奖励", "通行证_周任务"]
     },
     "通行证_周任务": {
-        "recognition": "ColorMatch",
-        "roi": [
-            197,
-            218,
-            40,
-            37
+        "recognition": "Or",
+        "any_of": ["通行证_日任务页"],
+        "timeout": 5000,
+        "next": ["通行证_日任务无待领"]
+    },
+    "通行证_日任务无待领": {
+        "recognition": "Or",
+        "any_of": [
+            "通行证_有金色按钮",
+            {"recognition": "ColorMatch", "method": 4, "roi": [343, 137, 25, 32], "lower": [208, 0, 22], "upper": [255, 65, 123], "count": 45}
         ],
-        "method": 4,
-        "lower": [
-            110,
-            110,
-            110
-        ],
-        "upper": [
-            160,
-            160,
-            160
-        ],
-        "count": 2,
+        "inverse": true,
         "action": "Click",
-        "post_delay": 2000,
-        "next": [
-            "[JumpBack]子任务_获得物品",
-            "通行证_领取周任务奖励",
-            "通行证_月任务",
-            "通行证_周任务"
-        ]
+        "target": [251, 226, 67, 20],
+        "post_delay": 1000,
+        "timeout": 9000,
+        "focus": {
+            "Node.Action.Starting": "【领奖 R19】指南每日已无待领，切换到每周",
+            "Node.Action.Failed": "【领奖 R19】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R19】未能确认指南每周任务页（{name}）"
+        },
+        "next": ["通行证_领取周任务奖励", "通行证_月任务"]
     },
     "通行证_领取周任务奖励": {
-        "recognition": "ColorMatch",
-        "roi": [
-            922,
-            211,
-            36,
-            26
-        ],
-        "method": 4,
-        "lower": [
-            220,
-            180,
-            70
-        ],
-        "upper": [
-            255,
-            220,
-            100
-        ],
-        "count": 7,
+        "focus": {
+            "Node.Action.Starting": "【领奖 R20】点击领取指南每周奖励，等待核对",
+            "Node.Action.Failed": "【领奖 R20】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R20】未能继续，请检查指南每周领取按钮或奖励弹窗（{name}）"
+        },
+        "recognition": "And",
+        "all_of": ["通行证_周任务页", "通行证_可领取任务"],
+        "box_index": 1,
         "action": "Click",
-        "next": [
-            "[JumpBack]子任务_获得物品",
-            "通行证_月任务",
-            "通行证_领取周任务奖励"
-        ]
+        "max_hit": 16,
+        "post_delay": 1050,
+        "timeout": 9000,
+        "next": ["[JumpBack]通用_奖励转邮件确认", "[JumpBack]子任务_获得物品", "通行证_领取周任务奖励", "通行证_月任务"]
     },
     "通行证_月任务": {
-        "recognition": "ColorMatch",
-        "roi": [
-            195,
-            291,
-            40,
-            37
+        "recognition": "Or",
+        "any_of": ["通行证_周任务页"],
+        "timeout": 5000,
+        "next": ["通行证_周任务无待领"]
+    },
+    "通行证_周任务无待领": {
+        "recognition": "Or",
+        "any_of": [
+            "通行证_有金色按钮",
+            {"recognition": "ColorMatch", "method": 4, "roi": [343, 207, 25, 32], "lower": [208, 0, 22], "upper": [255, 65, 123], "count": 45}
         ],
-        "method": 4,
-        "lower": [
-            110,
-            110,
-            110
-        ],
-        "upper": [
-            160,
-            160,
-            160
-        ],
-        "count": 2,
+        "inverse": true,
         "action": "Click",
-        "post_delay": 2000,
-        "next": [
-            "[JumpBack]子任务_获得物品",
-            "通行证_领取月任务奖励",
-            "通行证_任务存在",
-            "通行证_月任务"
-        ]
+        "target": [251, 295, 67, 20],
+        "post_delay": 1000,
+        "timeout": 9000,
+        "focus": {
+            "Node.Action.Starting": "【领奖 R21】指南每周已无待领，切换到本期",
+            "Node.Action.Failed": "【领奖 R21】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R21】未能确认指南本期任务页（{name}）"
+        },
+        "next": ["通行证_领取月任务奖励", "通行证_任务存在"]
     },
     "通行证_领取月任务奖励": {
-        "recognition": "ColorMatch",
-        "roi": [
-            922,
-            211,
-            36,
-            26
-        ],
-        "method": 4,
-        "lower": [
-            220,
-            180,
-            70
-        ],
-        "upper": [
-            255,
-            220,
-            100
-        ],
-        "count": 7,
+        "focus": {
+            "Node.Action.Starting": "【领奖 R22】点击领取指南本期奖励，等待核对",
+            "Node.Action.Failed": "【领奖 R22】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R22】未能继续，请检查指南本期领取按钮或奖励弹窗（{name}）"
+        },
+        "recognition": "And",
+        "all_of": ["通行证_本期任务页", "通行证_可领取任务"],
+        "box_index": 1,
         "action": "Click",
-        "next": [
-            "[JumpBack]子任务_获得物品",
-            "通行证_任务存在",
-            "通行证_领取月任务奖励"
-        ]
+        "max_hit": 16,
+        "post_delay": 1050,
+        "timeout": 9000,
+        "next": ["[JumpBack]通用_奖励转邮件确认", "[JumpBack]子任务_获得物品", "通行证_领取月任务奖励", "通行证_任务存在"]
     },
     "通行证_任务存在": {
-        "recognition": "OCR",
-        "expected": [
-            "本期任务"
+        "recognition": "Or",
+        "any_of": ["通行证_本期任务页"],
+        "timeout": 5000,
+        "next": ["通行证_本期无待领"]
+    },
+    "通行证_本期无待领": {
+        "doc": "确认任务无待领后点左侧空白遮罩，避免触碰主面板上的按钮。",
+        "recognition": "Or",
+        "any_of": [
+            "通行证_有金色按钮",
+            {"recognition": "ColorMatch", "method": 4, "roi": [343, 278, 25, 32], "lower": [208, 0, 22], "upper": [255, 65, 123], "count": 45}
         ],
-        "roi": [
-            182,
-            260,
-            195,
-            85
-        ],
+        "inverse": true,
         "action": "Click",
-        "target": [
-            1170,
-            328,
-            10,
-            10
-        ],
-        "next": [
-            "通行证_一键领取",
-            "进入首页"
-        ]
+        "target": [84, 447, 22, 20],
+        "post_delay": 1100,
+        "timeout": 10000,
+        "focus": {
+            "Node.Action.Starting": "【领奖 R23】指南本期已无待领，核对等级奖励",
+            "Node.Action.Failed": "【领奖 R23】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R23】未能继续，请检查等级页的一键领取按钮（{name}）"
+        },
+        "next": ["通行证_一键领取", "通行证_等级已核对"]
+    },
+    "通行证_等级按钮亮起": {
+        "recognition": "ColorMatch",
+        "method": 4,
+        "roi": [1110, 299, 143, 40],
+        "lower": [225, 176, 50],
+        "upper": [255, 225, 125],
+        "count": 550
     },
     "通行证_一键领取": {
-        "recognition": "ColorMatch",
-        "roi": [
-            1218,
-            319,
-            36,
-            26
+        "focus": {
+            "Node.Action.Starting": "【领奖 R24】点击领取指南等级奖励，等待核对",
+            "Node.Action.Failed": "【领奖 R24】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R24】未能继续，请检查等级领取按钮或奖励弹窗（{name}）"
+        },
+        "recognition": "And",
+        "all_of": [
+            "通行证_任务", "通行证_等级按钮亮起",
+            {"recognition": "OCR", "roi": [1090, 278, 187, 79], "expected": "领取"}
         ],
-        "method": 4,
-        "lower": [
-            220,
-            180,
-            70
-        ],
-        "upper": [
-            255,
-            220,
-            100
-        ],
-        "count": 7,
+        "box_index": 2,
         "action": "Click",
-        "next": [
-            "进入首页"
-        ]
+        "post_delay": 1300,
+        "max_hit": 3,
+        "timeout": 10000,
+        "next": ["[JumpBack]通用_奖励转邮件确认", "[JumpBack]子任务_获得物品", "通行证_一键领取", "通行证_等级已核对"]
     },
-    "无通行证": {
-        "recognition": "OCR",
-        "expected": [
-            "指南"
+    "通行证_等级已核对": {
+        "recognition": "Or",
+        "any_of": ["通行证_任务"],
+        "timeout": 5000,
+        "next": ["通行证_等级无待领"]
+    },
+    "通行证_等级无待领": {
+        "focus": {
+            "Node.Action.Starting": "【领奖 R25】等级奖励已无待领，正在返回首页",
+            "Node.Action.Failed": "【领奖 R25】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【领奖 R25】未确认回到游戏首页（{name}）"
+        },
+        "recognition": "Or",
+        "any_of": [
+            "通行证_等级按钮亮起",
+            {"recognition": "ColorMatch", "method": 4, "roi": [1068, 282, 34, 33], "lower": [208, 0, 22], "upper": [255, 65, 123], "count": 45}
         ],
-        "roi": [
-            44,
-            97,
-            160,
-            70
-        ]
+        "inverse": true,
+        "action": "Click",
+        "target": [206, 39, 20, 14],
+        "post_delay": 1700,
+        "timeout": 12000,
+        "next": ["领取奖励_核对完成"]
+    },
+    "领取奖励_核对完成": {
+        "recognition": "Or",
+        "any_of": ["首页_底栏交叉确认"],
+        "focus": {
+            "Node.Action.Starting": "【领奖 R26】日常、周常及勘探指南均已核对，已回到首页"
+        }
     }
 }

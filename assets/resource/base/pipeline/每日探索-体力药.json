@@ -1,5 +1,10 @@
 {
     "每日探索_体力药准备": {
+        "focus": {
+            "Node.Action.Starting": "【探索 E07】检查体力和用药计划",
+            "Node.Action.Failed": "【探索 E07】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【探索 E07】未能继续，请检查体力读数及关卡页面（{name}）"
+        },
         "enabled": true,
         "recognition": "DirectHit",
         "action": "Custom",
@@ -27,6 +32,11 @@
         }
     },
     "每日探索_计划结束收尾": {
+        "focus": {
+            "Node.Action.Starting": "【探索 E08】当前计划无需继续扫荡，准备返回首页",
+            "Node.Action.Failed": "【探索 E08】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【探索 E08】未能返回首页（{name}）"
+        },
         "recognition": "Custom",
         "custom_recognition": "daily_stamina_state",
         "custom_recognition_param": {
@@ -207,6 +217,11 @@
         }
     },
     "每日探索_确认使用体力药": {
+        "focus": {
+            "Node.Action.Starting": "【探索 E09】按配置使用体力药，等待复核",
+            "Node.Action.Failed": "【探索 E09】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【探索 E09】未能继续，请检查体力药数量和确认弹窗（{name}）"
+        },
         "recognition": "DirectHit",
         "action": "Click",
         "target": [
@@ -369,6 +384,10 @@
         }
     },
     "每日探索_扫荡弹窗已打开": {
+        "focus": {
+            "Node.Action.Starting": "【探索 E10】已打开扫荡窗口，检查次数和燃料",
+            "Node.PipelineNode.Failed": "【探索 E10】未确定本次扫荡方式（{name}）"
+        },
         "recognition": "OCR",
         "expected": [
             "^[■□▪·\\s]*扫荡\\s*$"
@@ -397,6 +416,11 @@
         }
     },
     "每日探索_按体力计算次数": {
+        "focus": {
+            "Node.Action.Starting": "【探索 E12】按体力计算可扫荡次数",
+            "Node.Action.Failed": "【探索 E12】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【探索 E12】未能继续，请检查燃料消耗和开始战斗按钮（{name}）"
+        },
         "recognition": "DirectHit",
         "action": "Custom",
         "custom_action": "daily_stamina",
@@ -415,6 +439,11 @@
         }
     },
     "每日探索_自动选最大次数": {
+        "focus": {
+            "Node.Action.Starting": "【探索 E11】核对可扫荡的最大次数",
+            "Node.Action.Failed": "【探索 E11】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【探索 E11】未能继续，请检查扫荡次数和开始战斗按钮（{name}）"
+        },
         "recognition": "DirectHit",
         "action": "Custom",
         "custom_action": "daily_stamina",
@@ -427,6 +456,11 @@
         "action": "DoNothing"
     },
     "每日探索_按次数扫荡": {
+        "focus": {
+            "Node.Action.Starting": "【探索 E13】核对本批指定次数",
+            "Node.Action.Failed": "【探索 E13】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【探索 E13】未能继续，请检查次数按钮和开始战斗按钮（{name}）"
+        },
         "enabled": false,
         "recognition": "Custom",
         "custom_recognition": "daily_stamina_state",
@@ -450,6 +484,11 @@
         }
     },
     "每日探索_下一批": {
+        "focus": {
+            "Node.Action.Starting": "【探索 E14】准备下一批扫荡",
+            "Node.Action.Failed": "【探索 E14】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【探索 E14】未识别到下一批关卡页面（{name}）"
+        },
         "enabled": false,
         "recognition": "Custom",
         "custom_recognition": "daily_stamina_state",

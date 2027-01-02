@@ -1,5 +1,10 @@
 {
     "关闭游戏": {
+        "focus": {
+            "Node.Action.Starting": "【关闭 Q01】正在关闭游戏",
+            "Node.Action.Failed": "【关闭 Q01】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【关闭 Q01】未能继续，请检查游戏进程或模拟器连接（{name}）"
+        },
         "action": "StopApp",
         "package": "com.megagame.crosscore",
         "next": [
@@ -8,6 +13,10 @@
         ]
     },
     "关闭游戏_并关闭模拟器": {
+        "focus": {
+            "Node.Action.Starting": "【关闭 Q02】按配置关闭模拟器",
+            "Node.Action.Failed": "【关闭 Q02】操作失败（{name}）"
+        },
         "recognition": "DirectHit",
         "action": "Custom",
         "custom_action": "shutdown_mumu",

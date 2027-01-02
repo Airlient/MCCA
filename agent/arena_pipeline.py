@@ -29,6 +29,7 @@ from arena_loop import (
     choose_challenge_row,
     decide_arena_action,
 )
+from gui_log import gui_log
 from stop_guard import ActionStopped, ensure_running
 from viewport import scale_roi
 
@@ -248,6 +249,11 @@ class ArenaPipelineAction(CustomAction):
             if operation == "click_challenge":
                 # 按选定位次点对手卡片；之后的链路（确认页/结算/奖励）与第一位完全一致。
                 row_index = _SESSION.get("row", 1)
+                opponent = _SESSION.get("top") or {}
+                values = (opponent.get("power"), opponent.get("points"), _SESSION.get("simulations"))
+                power, points, attempts = (n if n is not None else "未知" for n in values)
+                gui_log(context, "镜像竞技 A05",
+                        f"挑战第 {row_index} 位，战力 {power}，积分 {points}，剩余次数 {attempts}")
                 if not engine._click_challenge_row(context, row_index):
                     log.error("点击第%s位对手卡片时被用户中止", row_index)
                     return False
@@ -305,6 +311,9 @@ class ArenaPipelineAction(CustomAction):
                 _SESSION["victory_seen"] = False
                 _SESSION["reward_seen"] = False
                 _SESSION["decision"] = "evaluate"
+                outcome = "胜利" if result == "success" else "战败"
+                gui_log(context, "镜像竞技 A07",
+                        f"第 {_SESSION['challenged']} 局{outcome}，累计 {_SESSION['succeeded']} 胜 {_SESSION['failed']} 负")
                 log.info(
                     "Pipeline确认单次挑战%s，累计挑战=%d、成功=%d、失败=%d",
                     "成功" if result == "success" else "失败",
@@ -327,6 +336,7 @@ class ArenaPipelineAction(CustomAction):
                 return reason is not None
 
             if operation == "fail":
+                gui_log(context, "镜像竞技 A16", _SESSION.get("fail_reason") or "本轮判定异常，请检查当前画面")
                 log.error("竞技场Pipeline失败：%s", _SESSION.get("fail_reason", "未知原因"))
                 return False
 

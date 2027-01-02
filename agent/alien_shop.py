@@ -134,8 +134,36 @@ def read_tokens(context, argv, roi=None):
         if value:
             log("代币读数=%s（原文 %r）" % (value, _text_of(r)))
             return int(value)
+    if list(roi or DEFAULT_TOKENS_ROI) == DEFAULT_TOKENS_ROI:
+        digit = _single_token_digit(context, argv.image)
+        if digit is not None:
+            log("代币读数=%d（单个数字复核）" % digit)
+            return digit
     log("代币读取失败（roi=%r，命中 %d 条）" % (roi or DEFAULT_TOKENS_ROI, len(results)))
     return None
+
+
+def _single_token_digit(context, image):
+    """普通检测会漏掉很窄的 1。先检查完整数字区，避免把多位余额裁成一位。"""
+    if not isinstance(image, np.ndarray) or image.shape[:2] != (720, 1280) or image.ndim != 3:
+        return None
+    field = image[32:57, 1163:1261, :3]
+    rows, cols = np.nonzero(np.min(field, axis=2) >= 130)
+    if len(cols) < 12 or np.ptp(rows) < 7 or np.ptp(cols) > 10:
+        return None
+    if not (1203 <= int(cols.min()) + 1163 <= int(cols.max()) + 1163 <= 1218):
+        return None
+    key = "AlienShopSingleDigitOCR"
+    reco = context.run_recognition(key, image, pipeline_override={
+        key: {
+            "recognition": "OCR", "roi": [1197, 33, 27, 24],
+            "only_rec": True, "expected": "^[0-9]$", "threshold": 0.85,
+        }
+    })
+    if not reco or not reco.hit:
+        return None
+    text = _text_of(reco.best_result)
+    return int(text) if re.fullmatch("[0-9]", text) else None
 
 
 def _stock_digits(text, box, image):
@@ -275,7 +303,8 @@ class AlienShopBroke(CustomRecognition):
         box, remain, unit = card
         tokens = read_tokens(context, argv, tokens_roi)
         if tokens is None:
-            log("alien_shop_broke：代币读不到，按可买处理")
+            log("代币余额未能核实，本轮暂缓 %s，不写本周购买记录" % name)
+            _defer_item(argv, name)
             return None
 
         if remain is None:

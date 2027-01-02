@@ -1,5 +1,9 @@
 {
     "进入首页": {
+        "focus": {
+            "Node.Action.Starting": "【启动 H01】检查登录状态和首页入口",
+            "Node.PipelineNode.Failed": "【启动 H01】未能继续，请检查游戏画面或登录弹窗（{name}）"
+        },
         "next": [
             "[JumpBack]子任务_关闭调查问卷",
             "首页标志2",
@@ -51,6 +55,11 @@
         ]
     },
     "开始游戏": {
+        "focus": {
+            "Node.Action.Starting": "【启动 H04】进入游戏，等待登录或签到",
+            "Node.Action.Failed": "【启动 H04】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【启动 H04】未能继续，请检查登录页、公告或更新提示（{name}）"
+        },
         "recognition": "OCR",
         "expected": [
             "开始游戏"
@@ -72,6 +81,11 @@
         ]
     },
     "签到": {
+        "focus": {
+            "Node.Action.Starting": "【启动 H05】处理签到界面",
+            "Node.Action.Failed": "【启动 H05】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【启动 H05】未能继续，请检查签到奖励或遮挡首页的弹窗（{name}）"
+        },
         "recognition": "OCR",
         "expected": [
             "签到"
@@ -96,6 +110,9 @@
         ]
     },
     "首页标志1": {
+        "focus": {
+            "Node.PipelineNode.Failed": "【启动 H06】无法确认首页底栏（{name}）"
+        },
         "timeout": 12000,
         "recognition": "OCR",
         "expected": [
@@ -122,11 +139,18 @@
         ]
     },
     "首页_底栏交叉确认": {
+        "focus": {
+            "Node.Action.Starting": "【启动 H07】已确认首页底栏"
+        },
         "recognition": "And",
         "all_of": ["NavMainSupplyStation", "NavMainSortie"],
         "action": "DoNothing"
     },
     "首页标志2": {
+        "focus": {
+            "Node.Action.Starting": "【启动 H08】已识别首页",
+            "Node.Action.Failed": "【启动 H08】操作失败（{name}）"
+        },
         "recognition": "TemplateMatch",
         "template": "StartUp/HomeFlag1.png",
         "roi": [
@@ -144,10 +168,19 @@
         ]
     },
     "启动游戏": {
+        "focus": {
+            "Node.Action.Starting": "【启动 H02】正在启动交错战线",
+            "Node.Action.Failed": "【启动 H02】操作失败（{name}）"
+        },
         "action": "StartApp",
         "package": "com.megagame.crosscore"
     },
     "启动_唤醒待机页面": {
+        "focus": {
+            "Node.Action.Starting": "【启动 H03】唤醒待机页面",
+            "Node.Action.Failed": "【启动 H03】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【启动 H03】未确认已回到首页（{name}）"
+        },
         "recognition": "OCR",
         "expected": [
             "^[0-2]?\\d\\s*[:：.]\\s*[0-5]\\d$"

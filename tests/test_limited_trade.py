@@ -395,7 +395,7 @@ def test_pipeline_delegates_item_location_to_original_fullscreen_ocr():
     assert dispatch.index("限时贸易所购买_无可购完成") < dispatch.index("限时贸易所购买_完成")
     no_items = pipeline["限时贸易所购买_无可购完成"]
     assert no_items["custom_recognition_param"] == {"expected": "no_items"}
-    assert no_items["focus"] == "当前无符合要求物品，未执行购买操作"
+    assert no_items["focus"]["Node.Action.Starting"] == "【限时贸易 T13】当前无符合要求物品，未执行购买操作"
 
 
 def test_submit_once_then_wait_for_unobstructed_store():

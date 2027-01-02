@@ -1,5 +1,9 @@
 {
     "异星灰域购买": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X01】检查本周购买记录及商店入口",
+            "Node.PipelineNode.Failed": "【异星灰域 X01】未能继续，请检查补给站入口或遗留购买窗口（{name}）"
+        },
         "next": [
             "[JumpBack]异星灰域_关闭结算弹窗",
             "异星灰域_购买弹窗恢复",
@@ -111,6 +115,11 @@
         }
     },
     "异星灰域_页面就绪": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X02】核对所选商品、库存和代币",
+            "Node.Action.Failed": "【异星灰域 X02】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X02】未进入商品检查（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {
@@ -140,8 +149,7 @@
             "type": "DoNothing"
         },
         "next": [
-            "异星灰域_购买分派",
-            "异星灰域购买_完成"
+            "异星灰域_购买分派"
         ],
         "$__mpe_code": {
             "position": {
@@ -151,6 +159,10 @@
         }
     },
     "异星灰域购买_完成": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X11】本周所选商品已确认购买或售罄",
+            "Node.Action.Failed": "【异星灰域 X11】操作失败（{name}）"
+        },
         "action": {
             "type": "DoNothing"
         },
@@ -161,7 +173,18 @@
             }
         }
     },
+    "异星灰域_本轮暂缓": {
+        "action": "Custom",
+        "custom_action": "alien_shop_report_deferred",
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X12】仍有未确认商品，本轮暂缓。请检查代币余额和库存，下次运行会重试",
+            "Node.Action.Failed": "【异星灰域 X12】未能读取本轮暂缓记录（{name}）"
+        }
+    },
     "异星灰域_购买分派": {
+        "focus": {
+            "Node.PipelineNode.Failed": "【异星灰域 X03】未能继续，请检查货架、商品名和代币余额（{name}）"
+        },
         "next": [
             "异星灰域_本周已完成",
             "异星灰域_买不起_传说星尘券",
@@ -202,7 +225,7 @@
             "异星灰域_购买_数据协议",
             "异星灰域_右滑回上页",
             "异星灰域_左滑看更多",
-            "异星灰域购买_完成"
+            "异星灰域_本轮暂缓"
         ],
         "$__mpe_code": {
             "position": {
@@ -212,6 +235,11 @@
         }
     },
     "异星灰域_购买_传说星尘券": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X20】打开商品「传说星尘券」，确认价格与库存",
+            "Node.Action.Failed": "【异星灰域 X20】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X20】未能确认商品数量和购买按钮（{name}）"
+        },
         "enabled": false,
         "max_hit": 1,
         "recognition": {
@@ -245,6 +273,10 @@
         }
     },
     "异星灰域_数量最大": {
+        "focus": {
+            "Node.Action.Failed": "【异星灰域 X04】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X04】未能继续，请检查商品数量和购买按钮（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {
@@ -272,6 +304,10 @@
         "timeout": 20000
     },
     "异星灰域_点购买": {
+        "focus": {
+            "Node.Action.Failed": "【异星灰域 X05】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X05】未能继续，请检查扣款结果、代币不足或奖励弹窗（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {
@@ -360,6 +396,11 @@
         }
     },
     "异星灰域_购买_构建蓝图": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X21】打开商品「构建蓝图」，确认价格与库存",
+            "Node.Action.Failed": "【异星灰域 X21】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X21】未能确认商品数量和购买按钮（{name}）"
+        },
         "enabled": false,
         "max_hit": 1,
         "recognition": {
@@ -422,6 +463,11 @@
         }
     },
     "异星灰域_购买_赤狼星源": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X22】打开商品「赤狼星源」，确认价格与库存",
+            "Node.Action.Failed": "【异星灰域 X22】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X22】未能确认商品数量和购买按钮（{name}）"
+        },
         "enabled": false,
         "max_hit": 1,
         "recognition": {
@@ -484,6 +530,11 @@
         }
     },
     "异星灰域_购买_破碎程式x50": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X23】打开商品「破碎程式x50」，确认价格与库存",
+            "Node.Action.Failed": "【异星灰域 X23】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X23】未能确认商品数量和购买按钮（{name}）"
+        },
         "enabled": false,
         "max_hit": 1,
         "recognition": {
@@ -546,6 +597,11 @@
         }
     },
     "异星灰域_购买_稀有礼物箱": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X24】打开商品「稀有礼物箱」，确认价格与库存",
+            "Node.Action.Failed": "【异星灰域 X24】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X24】未能确认商品数量和购买按钮（{name}）"
+        },
         "enabled": false,
         "max_hit": 1,
         "recognition": {
@@ -608,6 +664,11 @@
         }
     },
     "异星灰域_购买_家具币x10": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X25】打开商品「家具币x10」，确认价格与库存",
+            "Node.Action.Failed": "【异星灰域 X25】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X25】未能确认商品数量和购买按钮（{name}）"
+        },
         "enabled": false,
         "max_hit": 1,
         "recognition": {
@@ -670,6 +731,11 @@
         }
     },
     "异星灰域_购买_装饰券x5": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X26】打开商品「装饰券x5」，确认价格与库存",
+            "Node.Action.Failed": "【异星灰域 X26】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X26】未能确认商品数量和购买按钮（{name}）"
+        },
         "enabled": false,
         "max_hit": 1,
         "recognition": {
@@ -732,6 +798,11 @@
         }
     },
     "异星灰域_购买_总队长星源": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X27】打开商品「总队长星源」，确认价格与库存",
+            "Node.Action.Failed": "【异星灰域 X27】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X27】未能确认商品数量和购买按钮（{name}）"
+        },
         "enabled": false,
         "max_hit": 1,
         "recognition": {
@@ -794,6 +865,11 @@
         }
     },
     "异星灰域_购买_罕见星尘券x20": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X28】打开商品「罕见星尘券x20」，确认价格与库存",
+            "Node.Action.Failed": "【异星灰域 X28】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X28】未能确认商品数量和购买按钮（{name}）"
+        },
         "enabled": false,
         "max_hit": 1,
         "recognition": {
@@ -856,6 +932,11 @@
         }
     },
     "异星灰域_购买_高纯硅化剂": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X29】打开商品「高纯硅化剂」，确认价格与库存",
+            "Node.Action.Failed": "【异星灰域 X29】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X29】未能确认商品数量和购买按钮（{name}）"
+        },
         "enabled": false,
         "max_hit": 1,
         "recognition": {
@@ -918,6 +999,11 @@
         }
     },
     "异星灰域_购买_进化之息": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X30】打开商品「进化之息」，确认价格与库存",
+            "Node.Action.Failed": "【异星灰域 X30】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X30】未能确认商品数量和购买按钮（{name}）"
+        },
         "enabled": false,
         "max_hit": 1,
         "recognition": {
@@ -980,6 +1066,11 @@
         }
     },
     "异星灰域_购买_数据协议": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X31】打开商品「数据协议」，确认价格与库存",
+            "Node.Action.Failed": "【异星灰域 X31】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X31】未能确认商品数量和购买按钮（{name}）"
+        },
         "enabled": false,
         "max_hit": 1,
         "recognition": {
@@ -1029,7 +1120,7 @@
             "type": "DoNothing"
         },
         "next": [
-            "异星灰域购买_完成"
+            "异星灰域_本轮暂缓"
         ],
         "$__mpe_code": {
             "position": {
@@ -1055,7 +1146,7 @@
             "type": "DoNothing"
         },
         "next": [
-            "异星灰域购买_完成"
+            "异星灰域_本轮暂缓"
         ],
         "$__mpe_code": {
             "position": {
@@ -1081,7 +1172,7 @@
             "type": "DoNothing"
         },
         "next": [
-            "异星灰域购买_完成"
+            "异星灰域_本轮暂缓"
         ],
         "$__mpe_code": {
             "position": {
@@ -1107,7 +1198,7 @@
             "type": "DoNothing"
         },
         "next": [
-            "异星灰域购买_完成"
+            "异星灰域_本轮暂缓"
         ],
         "$__mpe_code": {
             "position": {
@@ -1133,7 +1224,7 @@
             "type": "DoNothing"
         },
         "next": [
-            "异星灰域购买_完成"
+            "异星灰域_本轮暂缓"
         ],
         "$__mpe_code": {
             "position": {
@@ -1159,7 +1250,7 @@
             "type": "DoNothing"
         },
         "next": [
-            "异星灰域购买_完成"
+            "异星灰域_本轮暂缓"
         ],
         "$__mpe_code": {
             "position": {
@@ -1185,7 +1276,7 @@
             "type": "DoNothing"
         },
         "next": [
-            "异星灰域购买_完成"
+            "异星灰域_本轮暂缓"
         ],
         "$__mpe_code": {
             "position": {
@@ -1211,7 +1302,7 @@
             "type": "DoNothing"
         },
         "next": [
-            "异星灰域购买_完成"
+            "异星灰域_本轮暂缓"
         ],
         "$__mpe_code": {
             "position": {
@@ -1237,7 +1328,7 @@
             "type": "DoNothing"
         },
         "next": [
-            "异星灰域购买_完成"
+            "异星灰域_本轮暂缓"
         ],
         "$__mpe_code": {
             "position": {
@@ -1263,7 +1354,7 @@
             "type": "DoNothing"
         },
         "next": [
-            "异星灰域购买_完成"
+            "异星灰域_本轮暂缓"
         ],
         "$__mpe_code": {
             "position": {
@@ -1289,7 +1380,7 @@
             "type": "DoNothing"
         },
         "next": [
-            "异星灰域购买_完成"
+            "异星灰域_本轮暂缓"
         ],
         "$__mpe_code": {
             "position": {
@@ -1315,7 +1406,7 @@
             "type": "DoNothing"
         },
         "next": [
-            "异星灰域购买_完成"
+            "异星灰域_本轮暂缓"
         ],
         "$__mpe_code": {
             "position": {
@@ -1364,6 +1455,11 @@
         }
     },
     "异星灰域_购买不足提示": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X06】代币不足，关闭购买提示，本轮不再尝试该商品",
+            "Node.Action.Failed": "【异星灰域 X06】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X06】未能退出代币不足弹窗（{name}）"
+        },
         "recognition": "Custom",
         "custom_recognition": "alien_shop_purchase_blocked",
         "action": "Custom",
@@ -1380,6 +1476,11 @@
         ]
     },
     "异星灰域_购买弹窗恢复": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X07】发现未完成的购买弹窗，尝试关闭并重新检查",
+            "Node.Action.Failed": "【异星灰域 X07】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X07】未能关闭购买弹窗（{name}）"
+        },
         "recognition": "Custom",
         "custom_recognition": "alien_shop_purchase_blocked",
         "custom_recognition_param": {
@@ -1401,6 +1502,11 @@
         ]
     },
     "异星灰域_购买未确认": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X08】购买结果未确认，本轮暂缓",
+            "Node.Action.Failed": "【异星灰域 X08】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X08】未能继续，请检查商品库存和代币余额（{name}）"
+        },
         "recognition": "DirectHit",
         "action": "Custom",
         "custom_action": "alien_shop_cancel_purchase",
@@ -1427,6 +1533,11 @@
         "inverse": true
     },
     "异星灰域_购买转邮件确认": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X09】购买奖励转至邮箱，正在核对",
+            "Node.Action.Failed": "【异星灰域 X09】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X09】未能返回货架（{name}）"
+        },
         "recognition": "Or",
         "any_of": ["通用_奖励转邮件确认"],
         "action": "Custom",
@@ -1440,6 +1551,11 @@
         ]
     },
     "异星灰域_购买成功确认": {
+        "focus": {
+            "Node.Action.Starting": "【异星灰域 X10】已识别购买奖励，继续检查货架",
+            "Node.Action.Failed": "【异星灰域 X10】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【异星灰域 X10】未能返回货架（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {

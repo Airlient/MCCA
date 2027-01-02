@@ -1,4 +1,10 @@
 {
+    "MCCA_运行提示": {
+        "doc": "由 Agent 临时覆盖 focus 后单独执行，仅输出当前步骤的运行数据。",
+        "action": "DoNothing",
+        "pre_delay": 0,
+        "post_delay": 0
+    },
     "战斗_自动战斗": {
         "recognition": "TemplateMatch",
         "template": "Combat/Combat_Auto.png",
@@ -103,7 +109,10 @@
         "action": "Click",
         "post_delay": 750,
         "max_hit": 3,
-        "focus": "部分物品已转至邮箱",
+        "focus": {
+            "Node.Action.Starting": "【奖励 N01】物品超出上限，确认通过游戏邮箱发放",
+            "Node.Action.Failed": "【奖励 N01】操作失败（{name}）"
+        },
         "timeout": 3000,
         "next": ["通用_奖励转邮件确认", "通用_转邮件弹窗已消失"]
     },

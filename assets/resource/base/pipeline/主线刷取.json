@@ -1,5 +1,10 @@
 {
     "主线刷取_任务": {
+        "focus": {
+            "Node.Action.Starting": "【主线 M01】查找虚拟场域和目标章节",
+            "Node.Action.Failed": "【主线 M01】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【主线 M01】未能继续，请检查首页出击入口（{name}）"
+        },
         "recognition": "DirectHit",
         "action": "Custom",
         "custom_action": "mainstory",
@@ -323,6 +328,11 @@
         }
     },
     "主线刷取_切换困难": {
+        "focus": {
+            "Node.Action.Starting": "【主线 M02】切换到困难模式",
+            "Node.Action.Failed": "【主线 M02】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【主线 M02】未能确认困难关卡（{name}）"
+        },
         "recognition": "OCR",
         "expected": "困难",
         "roi": [
@@ -490,6 +500,10 @@
         }
     },
     "主线刷取_选关卡": {
+        "focus": {
+            "Node.Action.Starting": "【主线 M03】在章节中查找指定关卡",
+            "Node.PipelineNode.Failed": "【主线 M03】未能继续，请检查章节和目标关卡编号（{name}）"
+        },
         "next": [
             "主线刷取_点关卡7-6",
             "主线刷取_未找到关卡_正常完成"
@@ -879,6 +893,11 @@
         }
     },
     "主线刷取_设置次数": {
+        "focus": {
+            "Node.Action.Starting": "【主线 M04】按计划设置主线扫荡次数",
+            "Node.Action.Failed": "【主线 M04】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【主线 M04】未能继续，请检查体力和次数（{name}）"
+        },
         "recognition": "DirectHit",
         "action": "Custom",
         "custom_action": "mainstory",
@@ -926,6 +945,9 @@
         ]
     },
     "主线刷取_开始战斗超时": {
+        "focus": {
+            "Node.Action.Starting": "【主线 M05】等待主线扫荡开始超时，请检查当前弹窗"
+        },
         "recognition": "DirectHit",
         "action": "DoNothing",
         "next": [
@@ -969,6 +991,10 @@
         ]
     },
     "主线刷取_扫荡结算检查": {
+        "focus": {
+            "Node.Action.Failed": "【主线 M06】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【主线 M06】未能继续，请检查主线扫荡结算页面（{name}）"
+        },
         "recognition": "OCR",
         "expected": "扫荡",
         "roi": [

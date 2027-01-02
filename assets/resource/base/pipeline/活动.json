@@ -1,5 +1,10 @@
 {
     "活动_任务": {
+        "focus": {
+            "Node.Action.Starting": "【活动 V01】查找当前活动入口",
+            "Node.Action.Failed": "【活动 V01】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【活动 V01】未能继续，请检查首页活动列表（{name}）"
+        },
         "recognition": "DirectHit",
         "action": "Custom",
         "custom_action": "activity_atomic",
@@ -260,6 +265,11 @@
         }
     },
     "活动_待领取每日票": {
+        "focus": {
+            "Node.Action.Starting": "【活动 V02】检查活动每日票",
+            "Node.Action.Failed": "【活动 V02】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【活动 V02】未能继续，请检查活动任务页（{name}）"
+        },
         "recognition": "Custom",
         "custom_recognition": "activity_state",
         "custom_recognition_param": {
@@ -415,6 +425,11 @@
         }
     },
     "活动_体力不足结束": {
+        "focus": {
+            "Node.Action.Starting": "【活动 V03】活动所需体力不足，结束本轮",
+            "Node.Action.Failed": "【活动 V03】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【活动 V03】未能退出活动页面（{name}）"
+        },
         "recognition": "Custom",
         "custom_recognition": "activity_state",
         "custom_recognition_param": {
@@ -911,6 +926,10 @@
         }
     },
     "活动_扫荡次数与开战": {
+        "focus": {
+            "Node.Action.Starting": "【活动 V04】核对活动扫荡批次",
+            "Node.PipelineNode.Failed": "【活动 V04】未能继续，请检查活动次数和开始按钮（{name}）"
+        },
         "next": [
             "通用_扫荡调整次数",
             "活动_点击开始战斗"
@@ -1074,6 +1093,11 @@
         }
     },
     "活动_扫荡全部完成": {
+        "focus": {
+            "Node.Action.Starting": "【活动 V05】活动扫荡批次已结束",
+            "Node.Action.Failed": "【活动 V05】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【活动 V05】未能退出活动页面（{name}）"
+        },
         "recognition": "Custom",
         "custom_recognition": "activity_state",
         "custom_recognition_param": {

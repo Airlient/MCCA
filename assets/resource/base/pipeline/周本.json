@@ -714,6 +714,10 @@
         ]
     },
     "周本": {
+        "focus": {
+            "Node.Action.Starting": "【周本 W01】检查碎星虚影入口和本周报酬",
+            "Node.PipelineNode.Failed": "【周本 W01】无法初始化本周挑战计划（{name}）"
+        },
         "next": [
             "周本_次数初始化"
         ],
@@ -725,6 +729,10 @@
         }
     },
     "周本_次数初始化": {
+        "focus": {
+            "Node.Action.Failed": "【周本 W02】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【周本 W02】未能继续，请检查活动探索入口（{name}）"
+        },
         "timeout": 15000,
         "recognition": "DirectHit",
         "action": "Custom",
@@ -746,6 +754,11 @@
         }
     },
     "活动探索": {
+        "focus": {
+            "Node.Action.Starting": "【周本 W03】在活动列表中查找碎星虚影，必要时翻页",
+            "Node.Action.Failed": "【周本 W03】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【周本 W03】未能识别活动列表（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {
@@ -942,6 +955,11 @@
         }
     },
     "活动探索_开始行动": {
+        "focus": {
+            "Node.Action.Starting": "【周本 W15】开始挑战，等待战斗结果",
+            "Node.Action.Failed": "【周本 W15】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【周本 W15】未能继续，请检查战斗或结算画面（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {
@@ -1432,6 +1450,11 @@
         }
     },
     "活动探索_碎星虚影": {
+        "focus": {
+            "Node.Action.Starting": "【周本 W06】进入碎星虚影，先检查可领奖励",
+            "Node.Action.Failed": "【周本 W06】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【周本 W06】未能继续，请检查首领选择页或奖励提示（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {
@@ -1529,6 +1552,10 @@
         }
     },
     "周本_次数已达": {
+        "focus": {
+            "Node.Action.Starting": "【周本 W13】已达到配置的挑战次数",
+            "Node.PipelineNode.Failed": "【周本 W13】未能返回首页（{name}）"
+        },
         "recognition": "Custom",
         "custom_recognition": "weekly_run_reached",
         "action": "DoNothing",
@@ -1554,6 +1581,10 @@
         }
     },
     "周本_领完即结束": {
+        "focus": {
+            "Node.Action.Starting": "【周本 W12】按配置只领奖，不进行挑战",
+            "Node.PipelineNode.Failed": "【周本 W12】未能返回首页（{name}）"
+        },
         "recognition": "DirectHit",
         "action": "DoNothing",
         "next": [
@@ -1567,6 +1598,10 @@
         }
     },
     "周本_BOSS选择页_已进入": {
+        "focus": {
+            "Node.Action.Starting": "【周本 W07】检查本周报酬进度及领取按钮",
+            "Node.PipelineNode.Failed": "【周本 W07】未能继续，请检查报酬数字和领取按钮（{name}）"
+        },
         "recognition": "OCR",
         "expected": [
             "戈里刻虚影",
@@ -1642,6 +1677,10 @@
         }
     },
     "周本_左滑找碎星虚影": {
+        "focus": {
+            "Node.Action.Failed": "【周本 W04】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【周本 W04】翻页后未找到碎星虚影（{name}）"
+        },
         "recognition": "DirectHit",
         "action": "Swipe",
         "begin": [
@@ -1674,6 +1713,10 @@
         }
     },
     "周本_右滑找碎星虚影": {
+        "focus": {
+            "Node.Action.Failed": "【周本 W05】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【周本 W05】反向翻页后仍未找到碎星虚影（{name}）"
+        },
         "recognition": "DirectHit",
         "action": "Swipe",
         "begin": [
@@ -1762,6 +1805,11 @@
         }
     },
     "活动探索_第五关开始行动": {
+        "focus": {
+            "Node.Action.Starting": "【周本 W14】开始第五关挑战，等待战斗结果",
+            "Node.Action.Failed": "【周本 W14】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【周本 W14】未能继续，请检查战斗或结算画面（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {
@@ -2039,6 +2087,11 @@
         }
     },
     "周本_领取已解锁奖励": {
+        "focus": {
+            "Node.Action.Starting": "【周本 W08】优先领取已解锁奖励，等待确认",
+            "Node.Action.Failed": "【周本 W08】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【周本 W08】未确认奖励弹窗（{name}）"
+        },
         "recognition": "OCR",
         "expected": "^领取$",
         "roi": [
@@ -2055,6 +2108,11 @@
         ]
     },
     "周本_奖励领取成功": {
+        "focus": {
+            "Node.Action.Starting": "【周本 W09】已识别奖励弹窗，重新核对报酬进度",
+            "Node.Action.Failed": "【周本 W09】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【周本 W09】未能返回首领选择页（{name}）"
+        },
         "recognition": "OCR",
         "expected": "^获得物品$",
         "roi": [
@@ -2076,6 +2134,10 @@
         ]
     },
     "周本_报酬已满": {
+        "focus": {
+            "Node.Action.Starting": "【周本 W10】本周报酬已满 600/600，无需继续挑战",
+            "Node.PipelineNode.Failed": "【周本 W10】未能返回首页（{name}）"
+        },
         "recognition": "OCR",
         "expected": "^600\\s*/\\s*600$",
         "roi": [
@@ -2090,6 +2152,10 @@
         ]
     },
     "周本_报酬未满": {
+        "focus": {
+            "Node.Action.Starting": "【周本 W11】报酬未满，准备按配置挑战",
+            "Node.PipelineNode.Failed": "【周本 W11】未能继续，请检查首领和关卡入口（{name}）"
+        },
         "recognition": "OCR",
         "expected": "^(?:[0-9]|[1-9][0-9]|[1-5][0-9]{2})\\s*/\\s*600$",
         "roi": [
@@ -2105,6 +2171,11 @@
         ]
     },
     "周本_挑战后返回关卡目录": {
+        "focus": {
+            "Node.Action.Starting": "【周本 W16】回到关卡目录，重新核对报酬",
+            "Node.Action.Failed": "【周本 W16】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【周本 W16】未能返回周本关卡目录（{name}）"
+        },
         "recognition": "DirectHit",
         "action": "Click",
         "target": [

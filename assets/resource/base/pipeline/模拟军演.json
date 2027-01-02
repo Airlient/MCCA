@@ -253,6 +253,11 @@
         }
     },
     "ArenaTask": {
+        "focus": {
+            "Node.Action.Starting": "【镜像竞技 A01】检查当前页面，准备进入镜像竞技",
+            "Node.Action.Failed": "【镜像竞技 A01】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【镜像竞技 A01】未能继续，请检查出击和模拟军演入口（{name}）"
+        },
         "action": {
             "type": "Custom",
             "param": {
@@ -437,6 +442,9 @@
         }
     },
     "竞技场_决策分派": {
+        "focus": {
+            "Node.PipelineNode.Failed": "【镜像竞技 A03】未能继续，请检查战力、积分和挑战次数（{name}）"
+        },
         "next": [
             "竞技场_决策挑战",
             "竞技场_决策刷新",
@@ -455,6 +463,11 @@
         }
     },
     "竞技场_决策刷新": {
+        "focus": {
+            "Node.Action.Starting": "【镜像竞技 A04】当前对手不符合条件，刷新列表",
+            "Node.Action.Failed": "【镜像竞技 A04】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【镜像竞技 A04】未能继续，请检查刷新按钮和刷新次数（{name}）"
+        },
         "recognition": {
             "type": "Custom",
             "param": {
@@ -485,6 +498,10 @@
         }
     },
     "竞技场_决策失败": {
+        "focus": {
+            "Node.Action.Starting": "【镜像竞技 A12】无法确定下一步，请检查对手列表和剩余次数",
+            "Node.Action.Failed": "【镜像竞技 A12】操作失败（{name}）"
+        },
         "recognition": {
             "type": "Custom",
             "param": {
@@ -511,6 +528,10 @@
         }
     },
     "竞技场_决策完成刷新归零": {
+        "focus": {
+            "Node.Action.Starting": "【镜像竞技 A11】刷新次数已用完，没有合适对手，本轮停止",
+            "Node.Action.Failed": "【镜像竞技 A11】操作失败（{name}）"
+        },
         "recognition": {
             "type": "Custom",
             "param": {
@@ -537,6 +558,10 @@
         }
     },
     "竞技场_决策完成模拟归零": {
+        "focus": {
+            "Node.Action.Starting": "【镜像竞技 A09】挑战次数已用完，结束本轮",
+            "Node.Action.Failed": "【镜像竞技 A09】操作失败（{name}）"
+        },
         "recognition": {
             "type": "Custom",
             "param": {
@@ -563,6 +588,10 @@
         }
     },
     "竞技场_决策完成目标": {
+        "focus": {
+            "Node.Action.Starting": "【镜像竞技 A10】已达到配置的挑战目标",
+            "Node.Action.Failed": "【镜像竞技 A10】操作失败（{name}）"
+        },
         "recognition": {
             "type": "Custom",
             "param": {
@@ -589,6 +618,10 @@
         }
     },
     "竞技场_决策挑战": {
+        "focus": {
+            "Node.Action.Failed": "【镜像竞技 A05】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【镜像竞技 A05】未出现挑战确认页或次数提示（{name}）"
+        },
         "recognition": {
             "type": "Custom",
             "param": {
@@ -620,6 +653,11 @@
         }
     },
     "竞技场_次数购买检测": {
+        "focus": {
+            "Node.Action.Starting": "【镜像竞技 A08】检测到次数购买弹窗，关闭且不购买",
+            "Node.Action.Failed": "【镜像竞技 A08】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【镜像竞技 A08】未能关闭次数购买弹窗（{name}）"
+        },
         "recognition": {
             "type": "Custom",
             "param": {
@@ -798,6 +836,11 @@
         }
     },
     "竞技场_接续失败": {
+        "focus": {
+            "Node.Action.Starting": "【镜像竞技 A15】识别到上次战斗失败画面，尝试返回对手列表",
+            "Node.Action.Failed": "【镜像竞技 A15】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【镜像竞技 A15】未能继续，请检查上次战斗的结算页（{name}）"
+        },
         "recognition": {
             "type": "Custom",
             "param": {
@@ -956,6 +999,11 @@
         }
     },
     "竞技场_模式页进镜像竞技": {
+        "focus": {
+            "Node.Action.Starting": "【镜像竞技 A02】进入镜像竞技，核对战力和可用次数",
+            "Node.Action.Failed": "【镜像竞技 A02】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【镜像竞技 A02】未确认对手列表（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {
@@ -986,6 +1034,10 @@
         }
     },
     "竞技场_确认按钮失败": {
+        "focus": {
+            "Node.Action.Starting": "【镜像竞技 A14】未能确认挑战，请检查部署或挑战确认页",
+            "Node.Action.Failed": "【镜像竞技 A14】操作失败（{name}）"
+        },
         "recognition": {
             "type": "Custom",
             "param": {
@@ -1044,6 +1096,10 @@
         }
     },
     "竞技场_确认挑战": {
+        "focus": {
+            "Node.Action.Failed": "【镜像竞技 A06】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【镜像竞技 A06】未能继续，请检查确认按钮或战斗画面（{name}）"
+        },
         "recognition": {
             "type": "Custom",
             "param": {
@@ -1157,6 +1213,10 @@
         }
     },
     "竞技场_结算完成": {
+        "focus": {
+            "Node.Action.Failed": "【镜像竞技 A07】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【镜像竞技 A07】未能继续，请检查结算后是否回到对手列表（{name}）"
+        },
         "recognition": {
             "type": "Custom",
             "param": {
@@ -1248,6 +1308,10 @@
         }
     },
     "竞技场_结算超时": {
+        "focus": {
+            "Node.Action.Starting": "【镜像竞技 A13】等待结算超时，请保留战斗结束时的画面",
+            "Node.Action.Failed": "【镜像竞技 A13】操作失败（{name}）"
+        },
         "recognition": {
             "type": "Custom",
             "param": {
@@ -1329,6 +1393,9 @@
         }
     },
     "竞技场_页面接续": {
+        "focus": {
+            "Node.PipelineNode.Failed": "【镜像竞技 A17】未能继续，请检查出击入口、军演模式或对手列表（{name}）"
+        },
         "next": [
             "竞技场_接续列表",
             "竞技场_接续确认页返回",

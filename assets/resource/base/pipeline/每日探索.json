@@ -1084,6 +1084,11 @@
         }
     },
     "每日探索_芯片仓库上限确认": {
+        "focus": {
+            "Node.Action.Starting": "【探索 E15】芯片仓库已满，检查清理配置",
+            "Node.Action.Failed": "【探索 E15】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【探索 E15】未能继续，请检查仓库上限弹窗（{name}）"
+        },
         "recognition": "Custom",
         "custom_recognition": "daily_chip_reward_state",
         "custom_recognition_param": {
@@ -1131,6 +1136,9 @@
         }
     },
     "每日探索_芯片仓满取消结束": {
+        "focus": {
+            "Node.Action.Starting": "【探索 E16】未继续清理芯片仓库，结束本轮扫荡"
+        },
         "recognition": "Custom",
         "custom_recognition": "daily_chip_reward_state",
         "custom_recognition_param": {
@@ -1270,6 +1278,10 @@
         }
     },
     "每日探索_芯片奖励失败": {
+        "focus": {
+            "Node.Action.Starting": "【探索 E17】芯片奖励处理异常，请检查芯片详情页",
+            "Node.Action.Failed": "【探索 E17】操作失败（{name}）"
+        },
         "recognition": "Custom",
         "custom_recognition": "daily_chip_reward_state",
         "custom_recognition_param": {

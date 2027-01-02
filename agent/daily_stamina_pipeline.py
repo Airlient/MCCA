@@ -26,6 +26,7 @@ from daily_stamina import (
     plan_consume_all,
     sweep_runs_for_stamina,
 )
+from gui_log import gui_log
 from stop_guard import ActionStopped, ensure_running
 
 log = logging.getLogger("laa.daily_stamina")
@@ -404,11 +405,13 @@ class DailyStaminaAction(CustomAction):
 
         before = cls._read_sweep_before(context)
         if before is None:
+            gui_log(context, "探索 E20", "未能读出扫荡弹窗的「现在」体力，停止校准")
             log.error("读不到扫荡弹窗的‘现在’数值，停止以免扫错次数")
             return False
         if automatic_maximum:
             target = before // cost
             if target < 1:
+                gui_log(context, "探索 E21", f"当前体力 {before}，单次需要 {cost}，无法扫荡")
                 log.error("弹窗体力=%d，不足一次扫荡所需的 %d 体力", before, cost)
                 return False
         expected_stamina = int(_SESSION.get("final_stamina") or 0)
@@ -418,6 +421,7 @@ class DailyStaminaAction(CustomAction):
 
         expected_after = before - target * cost
         if expected_after < 0:
+            gui_log(context, "探索 E21", f"当前体力 {before}，{target} 次需要 {target * cost}，停止扫荡")
             log.error("次数=%d 需要 %d 体力，弹窗只有 %d，停止",
                       target, target * cost, before)
             return False
@@ -438,19 +442,23 @@ class DailyStaminaAction(CustomAction):
                 log.warning("第%d次未读到‘扫荡后’数值", attempt + 1)
                 continue
             if actual == expected_after:
+                gui_log(context, "探索 E22", f"已核对 {target} 次，当前体力 {before}，预计剩余 {actual}")
                 log.info("扫荡次数复核成功：次数=%d，现在=%d，扫荡后=%d",
                          target, before, actual)
                 return True
             if not 0 <= actual < before:
+                gui_log(context, "探索 E23", f"体力读数异常，当前 {before}，扫荡后 {actual}，停止校准")
                 # 扫荡后不可能不低于现在，说明读到的是别的数字
                 log.error("‘扫荡后’=%d 不小于‘现在’=%d，读数不可信，停止以免扫错次数",
                           actual, before)
                 return False
             if previous is not None and actual == previous:
+                gui_log(context, "探索 E23", f"调整次数后读数仍为 {actual}，请检查加减按钮")
                 log.error("扫荡次数校正后‘扫荡后’仍为 %d，按键未生效，停止操作", actual)
                 return False
             delta_runs, remainder = divmod(abs(actual - expected_after), cost)
             if remainder or delta_runs <= 0:
+                gui_log(context, "探索 E23", f"预计剩余 {expected_after}，读到 {actual}，无法按单次消耗 {cost} 校准")
                 log.error("‘扫荡后’=%d 与预期=%d 的差额不等于整数次扫荡，停止以免误点",
                           actual, expected_after)
                 return False
@@ -460,9 +468,12 @@ class DailyStaminaAction(CustomAction):
                         expected_after, actual, delta_runs)
             if attempt == 2:
                 break
+            change = "减少" if actual < expected_after else "增加"
+            gui_log(context, "探索 E24", f"目标 {target} 次，正在{change} {delta_runs} 次")
             cls._click_count(context, point, delta_runs)
             previous = actual
 
+        gui_log(context, "探索 E23", f"未能核对 {target} 次，停止操作，请检查扫荡后体力和总消耗")
         log.error("扫荡次数复核失败，停止以免扫错次数")
         return False
 
@@ -600,10 +611,12 @@ class DailyStaminaAction(CustomAction):
                     # 上一趟已经判定「体力不足、不刷」：保持判定，让收尾节点正常结束
                     return True
                 if not self._read_stamina(context):
+                    gui_log(context, "探索 E25", "关卡页体力读数不稳定，请检查体力显示区域")
                     return False
                 if not self._build_plan():
                     if _SESSION.get("plan_finished"):
                         # 体力不足、不刷：这是**正常结束**，不是失败。
+                        gui_log(context, "探索 E26", "体力不足，本轮未执行扫荡")
                         log.info("体力不足，未执行刷取操作，任务正常结束")
                         return True
                     return False

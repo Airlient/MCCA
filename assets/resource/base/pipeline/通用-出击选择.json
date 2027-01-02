@@ -1,5 +1,9 @@
 {
     "出击任务列表": {
+        "focus": {
+            "Node.Action.Starting": "【探索 E01】查找出击入口和关卡列表",
+            "Node.PipelineNode.Failed": "【探索 E01】未能继续，请检查首页出击按钮（{name}）"
+        },
         "next": [
             "[JumpBack]子任务_关闭调查问卷",
             "出击",
@@ -27,6 +31,10 @@
         "timeout": 30000
     },
     "出击": {
+        "focus": {
+            "Node.Action.Failed": "【探索 E02】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【探索 E02】未能继续，请检查出击菜单（{name}）"
+        },
         "max_hit": 3,
         "recognition": "OCR",
         "expected": "出击",
@@ -67,7 +75,11 @@
         "on_error": [
             "出击任务列表"
         ],
-        "focus": true
+        "focus": {
+            "Node.Action.Starting": "【探索 E03】进入出击菜单",
+            "Node.Action.Failed": "【探索 E03】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【探索 E03】未能继续，请检查关卡分类（{name}）"
+        }
     },
     "每日探索-选择": {
         "recognition": "OCR",
@@ -84,9 +96,17 @@
             "threshold": 0.95
         },
         "timeout": 30000,
-        "focus": true
+        "focus": {
+            "Node.Action.Starting": "【探索 E04】进入每日探索",
+            "Node.Action.Failed": "【探索 E04】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【探索 E04】未能继续，请检查每日探索分类（{name}）"
+        }
     },
     "每日探索-选择2": {
+        "focus": {
+            "Node.Action.Failed": "【探索 E05】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【探索 E05】未能继续，请检查所选的资源关卡（{name}）"
+        },
         "recognition": "OCR",
         "roi": [
             832,
@@ -182,6 +202,11 @@
         ]
     },
     "每日探索_第几层": {
+        "focus": {
+            "Node.Action.Starting": "【探索 E06】选择配置的关卡层数",
+            "Node.Action.Failed": "【探索 E06】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【探索 E06】未能继续，请检查目标层数和扫荡按钮（{name}）"
+        },
         "recognition": "OCR",
         "roi": [
             919,

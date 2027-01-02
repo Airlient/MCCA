@@ -42,7 +42,10 @@
             {"recognition": "OCR", "expected": "^(结算中|等待下次开启)$", "roi": [305, 362, 252, 114]}
         ],
         "action": "DoNothing",
-        "focus": "角斗场等待下次开启，本轮跳过",
+        "focus": {
+            "Node.Action.Starting": "【军演竞技 P02】军演竞技暂未开放，本轮跳过",
+            "Node.PipelineNode.Failed": "【军演竞技 P02】未能返回首页（{name}）"
+        },
         "next": ["通用-返回主页"]
     },
     "模拟军演_角斗场": {
@@ -74,6 +77,10 @@
         }
     },
     "模拟军演_角斗场_入场确认": {
+        "focus": {
+            "Node.Action.Starting": "【军演竞技 P04】确认入场，等待编队",
+            "Node.PipelineNode.Failed": "【军演竞技 P04】未能继续，请检查角色选择和编队页面（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {
@@ -98,6 +105,11 @@
         }
     },
     "模拟军演_角斗场_全部领取": {
+        "focus": {
+            "Node.Action.Starting": "【军演竞技 P05】点击全部领取，检查奖励",
+            "Node.Action.Failed": "【军演竞技 P05】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【军演竞技 P05】未能继续，请检查奖励弹窗（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {
@@ -156,6 +168,11 @@
         ]
     },
     "模拟军演_角斗场_可免费入场次数为0": {
+        "focus": {
+            "Node.Action.Starting": "【军演竞技 P03】免费入场次数已用完",
+            "Node.Action.Failed": "【军演竞技 P03】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【军演竞技 P03】未能继续，请检查入场页（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {
@@ -712,6 +729,10 @@
         }
     },
     "角斗场": {
+        "focus": {
+            "Node.Action.Starting": "【军演竞技 P01】检查军演竞技是否开放",
+            "Node.PipelineNode.Failed": "【军演竞技 P01】未能继续，请检查模拟军演入口（{name}）"
+        },
         "next": [
             "模拟军演_角斗场_初始化"
         ],

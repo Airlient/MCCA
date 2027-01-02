@@ -8,6 +8,10 @@
         ]
     },
     "Shop1": {
+        "focus": {
+            "Node.Action.Failed": "【限时贸易 T14】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【限时贸易 T14】未能从补给站进入万物贸易所（{name}）"
+        },
         "max_hit": 4,
         "recognition": "OCR",
         "expected": [
@@ -27,6 +31,10 @@
         ]
     },
     "time_limited": {
+        "focus": {
+            "Node.Action.Failed": "【限时贸易 T15】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【限时贸易 T15】未能确认限时贸易所页签（{name}）"
+        },
         "recognition": "OCR",
         "expected": [
             "限时贸易所"
@@ -46,6 +54,10 @@
         "max_hit": 4
     },
     "Buy_something": {
+        "focus": {
+            "Node.Action.Failed": "【限时贸易 T06】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【限时贸易 T06】未能确认商品购买弹窗（{name}）"
+        },
         "recognition": "Custom",
         "custom_recognition": "limited_trade_state",
         "custom_recognition_param": {
@@ -57,6 +69,10 @@
         "next": "Buyit"
     },
     "Buyit": {
+        "focus": {
+            "Node.Action.Failed": "【限时贸易 T07】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【限时贸易 T07】未能确认购买结果，请检查余额或奖励弹窗（{name}）"
+        },
         "recognition": "OCR",
         "expected": [
             "^购买$"
@@ -90,6 +106,9 @@
         "any_of": ["Buyit", "通用_奖励转邮件确认", "子任务_获得物品"]
     },
     "限时贸易_确认回到商店": {
+        "focus": {
+            "Node.PipelineNode.Failed": "【限时贸易 T16】未能继续检查商品（{name}）"
+        },
         "recognition": "Custom",
         "custom_recognition": "limited_trade_state",
         "custom_recognition_param": {
@@ -130,6 +149,11 @@
         ]
     },
     "限时贸易所购买": {
+        "focus": {
+            "Node.Action.Starting": "【限时贸易 T01】检查限时贸易所及上次遗留的弹窗",
+            "Node.Action.Failed": "【限时贸易 T01】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【限时贸易 T01】未能继续，请检查补给站、贸易所页签或购买弹窗（{name}）"
+        },
         "action": "Custom",
         "custom_action": "limited_trade_setup",
         "next": [
@@ -152,7 +176,11 @@
         "post_delay": 750,
         "timeout": 8000,
         "max_hit": 1,
-        "focus": "退出上次遗留的购买窗口，重新检查星币和商品",
+        "focus": {
+            "Node.Action.Starting": "【限时贸易 T02】退出上次的购买窗口，重新检查余额",
+            "Node.Action.Failed": "【限时贸易 T02】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【限时贸易 T02】未能返回商店（{name}）"
+        },
         "next": "限时贸易_确认回到商店"
     },
     "LimitedStoreReady": {
@@ -191,6 +219,11 @@
         "action": "DoNothing"
     },
     "限时贸易_读取星币": {
+        "focus": {
+            "Node.Action.Starting": "【限时贸易 T03】读取星币余额并核对保留额度",
+            "Node.Action.Failed": "【限时贸易 T03】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【限时贸易 T03】未能继续，请检查右上角的星币余额（{name}）"
+        },
         "recognition": "DirectHit",
         "action": "Custom",
         "custom_action": "limited_trade_setup",
@@ -212,7 +245,9 @@
             "expected": "coin_below_floor"
         },
         "action": "DoNothing",
-        "focus": "当前星币低于设置下限，未购买任何物品，任务正常结束"
+        "focus": {
+            "Node.Action.Starting": "【限时贸易 T04】星币低于设置下限，本轮不购买"
+        }
     },
     "LimitedTradeProductOCR": {
         "recognition": "OCR",
@@ -226,6 +261,11 @@
         "action": "DoNothing"
     },
     "限时贸易_扫描两页商品": {
+        "focus": {
+            "Node.Action.Starting": "【限时贸易 T05】扫描两页商品，按配置筛选",
+            "Node.Action.Failed": "【限时贸易 T05】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【限时贸易 T05】未能确认符合条件的商品（{name}）"
+        },
         "action": "Custom",
         "custom_action": "limited_trade_setup",
         "custom_action_param": {
@@ -242,6 +282,9 @@
         "next": "限时贸易_读取星币"
     },
     "限时贸易_购买分派": {
+        "focus": {
+            "Node.PipelineNode.Failed": "【限时贸易 T10】未能继续，请检查商品库存或商店页码（{name}）"
+        },
         "next": [
             "Buy_something",
             "限时贸易_返回第一页",
@@ -263,6 +306,10 @@
         "next": "限时贸易_购买分派"
     },
     "限时贸易_芯片箱奖励处理": {
+        "focus": {
+            "Node.Action.Failed": "【限时贸易 T08】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【限时贸易 T08】未能继续，请检查芯片箱奖励或商店页面（{name}）"
+        },
         "recognition": "Custom",
         "custom_recognition": "limited_trade_state",
         "custom_recognition_param": {
@@ -287,7 +334,9 @@
             "expected": "done"
         },
         "action": "DoNothing",
-        "focus": "限时贸易所购买任务完成，停留在补给站",
+        "focus": {
+            "Node.Action.Starting": "【限时贸易 T09】本轮购买流程结束，停留在补给站"
+        },
         "$__mpe_code": {
             "position": {
                 "x": 980,
@@ -302,6 +351,8 @@
             "expected": "no_items"
         },
         "action": "DoNothing",
-        "focus": "当前无符合要求物品，未执行购买操作"
+        "focus": {
+            "Node.Action.Starting": "【限时贸易 T13】当前无符合要求物品，未执行购买操作"
+        }
     }
 }

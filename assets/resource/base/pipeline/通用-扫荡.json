@@ -23,7 +23,11 @@
         "action": {
             "type": "Click"
         },
-        "focus": "true",
+        "focus": {
+            "Node.Action.Starting": "【扫荡 S01】点击扫荡，等待次数弹窗",
+            "Node.Action.Failed": "【扫荡 S01】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【扫荡 S01】未能继续，请检查扫荡弹窗或关卡解锁状态（{name}）"
+        },
         "next": [
             "每日探索_按次数扫荡",
             "扫荡次数选择",
@@ -140,7 +144,10 @@
         "next": [
             "扫荡-取消界面"
         ],
-        "focus": true
+        "focus": {
+            "Node.Action.Starting": "【扫荡 S08】一次扫荡所需体力也不足",
+            "Node.PipelineNode.Failed": "【扫荡 S08】未能继续，请检查燃料补给弹窗（{name}）"
+        }
     },
     "扫荡-取消界面": {
         "recognition": "TemplateMatch",
@@ -301,7 +308,11 @@
         "action": {
             "type": "Click"
         },
-        "focus": "true",
+        "focus": {
+            "Node.Action.Starting": "【扫荡 S02】提交扫荡，等待加成提示或结算",
+            "Node.Action.Failed": "【扫荡 S02】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【扫荡 S02】未能继续，请检查多倍加成、体力或结算弹窗（{name}）"
+        },
         "next": [
             "[JumpBack]通用_奖励转邮件确认",
             "每日探索_芯片仓满重试成功",
@@ -318,6 +329,11 @@
         }
     },
     "开启加成": {
+        "focus": {
+            "Node.Action.Starting": "【扫荡 S03】检测到多倍加成提示，处理后等待结算",
+            "Node.Action.Failed": "【扫荡 S03】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【扫荡 S03】多倍提示后未确认结算页（{name}）"
+        },
         "recognition": {
             "type": "OCR",
             "param": {
@@ -346,6 +362,11 @@
         ]
     },
     "开启加成-弹窗": {
+        "focus": {
+            "Node.Action.Starting": "【扫荡 S04】处理加成弹窗",
+            "Node.Action.Failed": "【扫荡 S04】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【扫荡 S04】未能从加成弹窗进入结算（{name}）"
+        },
         "recognition": "OCR",
         "expected": [
             "多倍",
@@ -374,6 +395,11 @@
         ]
     },
     "扫荡_转邮件后重查结算": {
+        "focus": {
+            "Node.Action.Starting": "【扫荡 S09】转邮件提示已处理，重新核对结算",
+            "Node.Action.Failed": "【扫荡 S09】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【扫荡 S09】未能确认转邮件后的结算状态（{name}）"
+        },
         "recognition": "Or",
         "any_of": ["通用_奖励转邮件确认"],
         "action": "Click",
@@ -382,6 +408,11 @@
         "next": ["每日探索_扫荡后已回首页", "[JumpBack]扫荡升级", "扫荡成功-检查", "扫荡结束"]
     },
     "扫荡成功": {
+        "focus": {
+            "Node.Action.Starting": "【扫荡 S05】检查扫荡结果和奖励弹窗",
+            "Node.Action.Failed": "【扫荡 S05】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【扫荡 S05】未能继续，请检查升级、转邮件或结算画面（{name}）"
+        },
         "recognition": "OCR",
         "expected": "^\\s*扫\\s*荡\\s*成\\s*功\\s*$",
         "roi": [
@@ -414,6 +445,11 @@
         "action": "Click"
     },
     "扫荡成功-检查": {
+        "focus": {
+            "Node.Action.Starting": "【扫荡 S06】关闭结算画面，等待复核",
+            "Node.Action.Failed": "【扫荡 S06】操作失败（{name}）",
+            "Node.PipelineNode.Failed": "【扫荡 S06】结算画面未退出，请检查遮挡弹窗（{name}）"
+        },
         "recognition": "OCR",
         "expected": "^\\s*扫\\s*荡\\s*成\\s*功\\s*$",
         "roi": [
@@ -433,6 +469,10 @@
         ]
     },
     "扫荡结束": {
+        "focus": {
+            "Node.Action.Starting": "【扫荡 S07】本批结算检查已结束",
+            "Node.PipelineNode.Failed": "【扫荡 S07】未能进入下一步（{name}）"
+        },
         "recognition": "OCR",
         "expected": "^\\s*扫\\s*荡\\s*$",
         "roi": [
